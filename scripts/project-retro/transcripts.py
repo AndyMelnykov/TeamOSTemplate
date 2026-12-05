@@ -116,7 +116,7 @@ def _parse_ts(value: object) -> datetime | None:
     return parsed if parsed.tzinfo else parsed.replace(tzinfo=timezone.utc)
 
 
-def _content_blocks(record: Record) -> list:
+def content_blocks(record: Record) -> list:
     message = record.data.get("message")
     content = message.get("content") if isinstance(message, dict) else None
     if isinstance(content, str):
@@ -129,7 +129,7 @@ def person_texts(record: Record) -> list[str]:
     data = record.data
     if data.get("type") != "user" or data.get("isMeta") or data.get("isSidechain"):
         return []
-    blocks = _content_blocks(record)
+    blocks = content_blocks(record)
     if any(isinstance(b, dict) and b.get("type") == "tool_result" for b in blocks):
         return []
     return [b["text"] for b in blocks
@@ -141,7 +141,7 @@ def is_retro_invocation(record: Record) -> bool:
     if data.get("type") == "user":
         return any(RETRO_COMMAND.search(text) for text in person_texts(record))
     if data.get("type") == "assistant":
-        for block in _content_blocks(record):
+        for block in content_blocks(record):
             if isinstance(block, dict) and block.get("type") == "tool_use" and block.get("name") == "Skill":
                 skill = (block.get("input") or {}).get("skill")
                 if isinstance(skill, str) and RETRO_SKILL.match(skill):
@@ -194,6 +194,11 @@ def load_session(sf: SessionFile, since: datetime, until: datetime,
 # --- per-session context ----------------------------------------------------
 
 
+def relative_file(sf: SessionFile) -> str:
+    """Path of a session file relative to the project log folder, forward slashes."""
+    return f"{sf.parent_session_id}/subagents/{sf.path.name}" if sf.is_subagent else sf.path.name
+
+
 def session_context(loaded: LoadedSession) -> SessionContext:
     sf = loaded.file
     title = None
@@ -221,17 +226,16 @@ def session_context(loaded: LoadedSession) -> SessionContext:
                 masked = " ".join(mask_secrets(text).split())
                 first_message = masked[:FIRST_MESSAGE_MAX]
         if data.get("type") == "assistant":
-            for block in _content_blocks(record):
+            for block in content_blocks(record):
                 if isinstance(block, dict) and block.get("type") == "tool_use" and block.get("name") in EDIT_TOOLS:
                     inp = block.get("input") or {}
                     target = inp.get("file_path") or inp.get("notebook_path")
                     if isinstance(target, str) and target not in edited:
                         edited.append(target)
 
-    relative = f"{sf.parent_session_id}/subagents/{sf.path.name}" if sf.is_subagent else sf.path.name
     return SessionContext(
         session_id=sf.session_id,
-        file=relative,
+        file=relative_file(sf),
         is_subagent=sf.is_subagent,
         parent_session_id=sf.parent_session_id,
         title=title,
