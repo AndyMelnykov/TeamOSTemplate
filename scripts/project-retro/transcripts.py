@@ -106,7 +106,7 @@ def read_records(path: Path) -> tuple[list[Record], int]:
     return records, bad
 
 
-def _parse_ts(value: object) -> datetime | None:
+def parse_ts(value: object) -> datetime | None:
     if not isinstance(value, str):
         return None
     try:
@@ -178,7 +178,7 @@ def load_session(sf: SessionFile, since: datetime, until: datetime,
             records = records[:index]
             break
 
-    stamped = [(r, _parse_ts(r.data.get("timestamp"))) for r in records]
+    stamped = [(r, parse_ts(r.data.get("timestamp"))) for r in records]
     in_window = {r.line for r, ts in stamped if ts is not None and since <= ts < until}
     if not in_window:
         return None
@@ -217,7 +217,7 @@ def session_context(loaded: LoadedSession) -> SessionContext:
             branches.append(branch)
         if entrypoint is None and data.get("entrypoint"):
             entrypoint = data["entrypoint"]
-        parsed = _parse_ts(data.get("timestamp"))
+        parsed = parse_ts(data.get("timestamp"))
         if parsed is not None:
             stamps.append((parsed, data["timestamp"]))
         if first_message is None and not sf.is_subagent:

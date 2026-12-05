@@ -197,3 +197,171 @@ def test_corrections_and_interrupts_only_from_main_sessions(tmp_path):
 def test_moment_is_a_plain_dataclass():
     m = Moment("tool_error", "s1", "s1.jsonl", 3, None, "x", {})
     assert m.detail == {} and m.timestamp is None
+
+
+# --- Task 3: long searches and repeated recipes ------------------------------
+
+from moments import detect_long_searches, detect_repeated_recipes, step_signature  # noqa: E402
+
+
+@pytest.mark.parametrize("name,inp,sig", [
+    ("Bash", {"command": "python scripts/signals/signals.py check --strict"}, "Bash:python scripts/signals/signals.py check"),
+    ("Bash", {"command": "python scripts/integrity-checks/run_checks.py"}, "Bash:python scripts/integrity-checks/run_checks.py"),
+    ("Bash", {"command": "git status --short"}, "Bash:git status"),
+    ("Skill", {"skill": "superpowers:writing-plans"}, "Skill:superpowers:writing-plans"),
+    ("Read", {"file_path": "c:/r/x.md"}, "Read"),
+    ("Bash", {"command": "python scripts/x.py --flag"}, "Bash:python scripts/x.py"),
+    ("Bash", {"command": "python3 -m pytest tests"}, "Bash:python3 -m pytest"),
+    ("Bash", {"command": "powershell -File scripts/check.ps1"}, "Bash:powershell -File scripts/check.ps1"),
+    ("Bash", {"command": "git"}, "Bash:git"),
+    ("Bash", {"command": ""}, "Bash"),
+    ("Bash", {}, "Bash"),
+    ("Skill", {}, "Skill"),
+])
+def test_step_signature(name, inp, sig):
+    assert step_signature(name, inp) == sig
+
+
+def steps(session, day, calls, start=0):
+    """Assistant tool_use records, one per (name, input) call, a minute apart."""
+    return [assistant_tool_use(f"{session}-{start + i}", name, inp,
+                               ts=f"2026-12-0{day}T10:{start + i:02d}:00Z", session=session)
+            for i, (name, inp) in enumerate(calls)]
+
+
+SEARCHES = [("Grep", {"pattern": "hypothesis"}), ("Glob", {"pattern": "**/*.md"}),
+            ("Read", {"file_path": "c:/r/a.md"}), ("Bash", {"command": "ls docs"})]
+EDIT = ("Edit", {"file_path": "c:/r/a.md"})
+
+
+def nine_searches():
+    return [SEARCHES[i % 4] for i in range(9)]
+
+
+def test_long_search_before_first_edit(tmp_path):
+    calls = nine_searches()
+    calls.insert(4, ("Bash", {"command": "git status"}))  # not a search: neither counted nor a reset
+    loaded = loaded_main(tmp_path, [user_text("find the template", ts=ts(0), session="s1"),
+                                    *steps("s1", 2, calls + [EDIT], start=1)])
+    [m] = detect_long_searches(loaded)
+    assert m.kind == "long_search" and m.detail["count"] == 9
+    assert (m.session_id, m.file, m.line) == ("s1", "s1.jsonl", 2)  # first search
+    assert m.detail["first_edit_line"] == 12
+    assert m.excerpt.startswith("Grep hypothesis")
+
+
+def test_long_search_threshold_is_inclusive_and_defaults_to_8(tmp_path):
+    def run(count):
+        return detect_long_searches(loaded_main(tmp_path, [
+            user_text("go", ts=ts(0), session="s1"),
+            *steps("s1", 2, [SEARCHES[i % 4] for i in range(count)] + [EDIT], start=1)]))
+    assert run(7) == [] and len(run(8)) == 1
+
+
+def test_long_search_not_reported_after_edit_or_without_one(tmp_path):
+    after_edit = loaded_main(tmp_path, [user_text("go", ts=ts(0), session="s1"),
+                                        *steps("s1", 2, [EDIT] + [("Read", {"file_path": "x"})] * 12, start=1)])
+    no_edit = loaded_main(tmp_path, [user_text("go", ts=ts(0), session="s2"),
+                                     *steps("s2", 2, nine_searches(), start=1)], session="s2")
+    assert detect_long_searches(after_edit) == [] and detect_long_searches(no_edit) == []
+
+
+def test_long_search_counts_each_turn_separately(tmp_path):
+    loaded = loaded_main(tmp_path, [
+        user_text("first", ts=ts(0), session="s1"),
+        *steps("s1", 2, nine_searches() + [EDIT], start=1),
+        user_text("second", ts=ts(20), session="s1"),
+        *steps("s1", 2, nine_searches()[:5] + [EDIT], start=21),   # 5 here, not 14 across the boundary
+        user_text("third", ts=ts(40), session="s1"),
+        *steps("s1", 2, nine_searches() + [EDIT], start=41),
+    ])
+    assert [m.detail["count"] for m in detect_long_searches(loaded)] == [9, 9]
+
+
+def test_long_search_ignores_subagents(tmp_path):
+    loaded = loaded_subagent(tmp_path, steps("s1", 2, nine_searches() + [EDIT]))
+    assert detect_long_searches(loaded) == []
+
+
+def test_long_search_excerpt_is_masked(tmp_path):
+    calls = [("Bash", {"command": "grep -r password=hunter2 ."})] + nine_searches()[1:]
+    loaded = loaded_main(tmp_path, [user_text("go", ts=ts(0), session="s1"),
+                                    *steps("s1", 2, calls + [EDIT], start=1)])
+    [m] = detect_long_searches(loaded)
+    assert "hunter2" not in m.excerpt
+
+
+ADD = ("Bash", {"command": "python scripts/signals/signals.py add --kind x"})
+CHECK = ("Bash", {"command": "python scripts/signals/signals.py check"})
+GIT_ADD = ("Bash", {"command": "git add signals.csv"})
+GIT_COMMIT = ("Bash", {"command": "git commit -m x"})
+READ = ("Read", {"file_path": "c:/r/x.md"})
+GREP = ("Grep", {"pattern": "x"})
+EDIT_B = ("Edit", {"file_path": "c:/r/b.md"})
+
+SIG_ADD = "Bash:python scripts/signals/signals.py add"
+SIG_CHECK = "Bash:python scripts/signals/signals.py check"
+
+
+def session_with(tmp_path, session, day, calls):
+    return loaded_main(tmp_path, [user_text("go", ts=f"2026-12-0{day}T09:00:00Z", session=session),
+                                  *steps(session, day, calls, start=1)], session=session)
+
+
+def test_repeated_recipe_across_sessions(tmp_path):
+    a = session_with(tmp_path, "a", 1, [READ, ADD, CHECK, GIT_ADD, GREP])
+    b = session_with(tmp_path, "b", 2, [GREP, GREP, ADD, ADD, CHECK, GIT_ADD, READ])
+    [m] = detect_repeated_recipes([a, b])
+    assert m.kind == "repeated_recipe"
+    assert m.detail["steps"] == [SIG_ADD, SIG_CHECK, "Bash:git add"]
+    assert sorted(s["session_id"] for s in m.detail["sessions"]) == ["a", "b"]
+    assert (m.session_id, m.file, m.line, m.timestamp) == ("a", "a.jsonl", 3, "2026-12-01T10:02:00Z")
+    assert {s["session_id"]: s["line"] for s in m.detail["sessions"]} == {"a": 3, "b": 4}
+    assert m.excerpt == f"{SIG_ADD} → {SIG_CHECK} → Bash:git add"
+
+
+def test_repeated_recipe_reports_only_maximal(tmp_path):
+    a = session_with(tmp_path, "a", 1, [READ, ADD, CHECK, GIT_ADD, GIT_COMMIT, GREP])
+    b = session_with(tmp_path, "b", 2, [GREP, ADD, CHECK, GIT_ADD, GIT_COMMIT, READ])
+    [m] = detect_repeated_recipes([a, b])
+    assert len(m.detail["steps"]) == 4  # not also its two 3-step parts
+
+
+def test_repeated_recipe_shorter_part_in_more_sessions_is_reported_too(tmp_path):
+    a = session_with(tmp_path, "a", 1, [READ, ADD, CHECK, GIT_ADD, GIT_COMMIT, GREP])
+    b = session_with(tmp_path, "b", 2, [GREP, ADD, CHECK, GIT_ADD, GIT_COMMIT, READ])
+    c = session_with(tmp_path, "c", 3, [READ, ADD, CHECK, GIT_ADD, EDIT_B])
+    moments = detect_repeated_recipes([a, b, c])
+    by_len = {len(m.detail["steps"]): sorted(s["session_id"] for s in m.detail["sessions"]) for m in moments}
+    assert by_len == {4: ["a", "b"], 3: ["a", "b", "c"]}
+
+
+def test_repeated_recipe_ignores_single_session(tmp_path):
+    a = session_with(tmp_path, "a", 1, [ADD, CHECK, GIT_ADD, READ, ADD, CHECK, GIT_ADD])
+    b = session_with(tmp_path, "b", 2, [READ, GREP, EDIT_B])
+    assert detect_repeated_recipes([a, b]) == []
+
+
+def test_repeated_recipe_ignores_runs_shorter_than_min_len(tmp_path):
+    a = session_with(tmp_path, "a", 1, [READ, ADD, CHECK, GREP])
+    b = session_with(tmp_path, "b", 2, [GREP, ADD, CHECK, READ])
+    assert detect_repeated_recipes([a, b]) == []
+
+
+def test_repeated_recipe_ignores_runs_of_only_bare_tool_names(tmp_path):
+    a = session_with(tmp_path, "a", 1, [READ, EDIT_B, GREP, EDIT_B, ADD])
+    b = session_with(tmp_path, "b", 2, [READ, EDIT_B, GREP, EDIT_B, CHECK])
+    assert detect_repeated_recipes([a, b]) == []
+
+
+def test_repeated_recipe_uses_main_sessions_only(tmp_path):
+    a = session_with(tmp_path, "a", 1, [READ, ADD, CHECK, GIT_ADD])
+    agent = loaded_subagent(tmp_path, steps("a", 2, [ADD, CHECK, GIT_ADD, READ]))
+    assert detect_repeated_recipes([a, agent]) == []
+
+
+def test_repeated_recipe_is_located_in_the_earliest_session_whatever_the_input_order(tmp_path):
+    a = session_with(tmp_path, "a", 1, [ADD, CHECK, GIT_ADD])
+    b = session_with(tmp_path, "b", 2, [ADD, CHECK, GIT_ADD])
+    [m] = detect_repeated_recipes([b, a])
+    assert m.session_id == "a"
