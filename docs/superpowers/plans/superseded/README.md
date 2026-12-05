@@ -1,2 +1,0 @@
-# Superseded plan drafts
-
