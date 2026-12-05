@@ -2,3 +2,6 @@ __pycache__/
 *.pyc
 .pytest_cache/
 local_changed.txt
+
+# Local-only working docs (plans, specs) - never pushed
+docs/superpowers/

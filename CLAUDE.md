@@ -44,6 +44,7 @@
 | Capabilities | `docs/agents/capabilities.md` | Capability → configured adapter table (issue tracker, support desk, analytics warehouse, …) |
 | Product loop plans | `docs/superpowers/plans/2026-11-03-product-loop-plans-index.md` | Ordered plans that close the loop, with decisions and dependencies |
 | Architecture | `docs/architecture.md` | How an agent moves through the repo tree; deterministic vs. human-approval policy layer |
+| Overview deck | `docs/presentations/product-os-overview-short.html` | HTML slide deck explaining the repo to external readers (open in a browser; ← → to navigate) |
 | Roadmap | `ROADMAP.md` | What's next and why, not a feature wishlist |
 | Decisions | `docs/adr/` | Repo-wide architecture decisions (retrieval strategy, join table, write approval, agent orchestration) |
 | Adoption guides | [`docs/install-from-scratch.md`](docs/install-from-scratch.md), [`docs/install-existing-product.md`](docs/install-existing-product.md) | Step-by-step guides for introducing this practice to a team — greenfield vs. an existing product |
