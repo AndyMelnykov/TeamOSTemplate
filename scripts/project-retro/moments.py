@@ -1,7 +1,7 @@
 """Candidate moments in a session: places where a retro might find something worth improving.
 
-Per-turn detectors only (tool error, rejection, rule denial, interrupt, correction). Every excerpt
-is masked before it is stored. No model calls, no network, read-only.
+Per-turn detectors (tool error, rejection, rule denial, interrupt, correction, long search) and the
+cross-session repeated-recipe detector. Every excerpt is masked before it is stored. No model calls, no network, read-only.
 
 `is_correction` and its pattern lists are adapted from BayramAnnakov/claude-reflect (MIT), scripts/lib/reflect_utils.py @ b6c42326903af3dd2bf3772b979730a44d8548ca
 Copyright (c) Bayram Annakov, MIT License
@@ -10,11 +10,14 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass, field
+from datetime import datetime, timezone
 
 from masking import REDACTED, mask_secrets
-from transcripts import LoadedSession, Record, content_blocks, person_texts, relative_file
+from transcripts import (EDIT_TOOLS, LoadedSession, Record, content_blocks, parse_ts, person_texts,
+                         relative_file)
 
-__all__ = ["Moment", "REDACTED", "mask_secrets", "make_excerpt", "is_correction", "detect_turn_moments"]
+__all__ = ["Moment", "REDACTED", "mask_secrets", "make_excerpt", "is_correction", "detect_turn_moments",
+           "step_signature", "detect_long_searches", "detect_repeated_recipes"]
 
 EXCERPT_LIMIT = 400
 CORRECTION_MAX_CHARS = 500
@@ -191,4 +194,167 @@ def detect_turn_moments(loaded: LoadedSession) -> list[Moment]:
                 continue
             if is_correction(text):
                 add("correction", record, text, {})
+    return moments
+
+
+# --- steps ------------------------------------------------------------------
+
+SEARCH_TOOLS = ("Read", "Grep", "Glob")
+SEARCH_COMMANDS = frozenset("ls find grep rg cat head tail Get-ChildItem Select-String".split())
+SCRIPT_RUNNERS = frozenset("python python3 py node npx powershell".split())
+LONG_SEARCH_EXAMPLES = 3
+
+
+@dataclass(frozen=True)
+class _Step:
+    line: int
+    timestamp: str | None
+    name: str
+    input: dict
+
+
+def _steps(records: list[Record]) -> list[_Step]:
+    """Every tool call in file order."""
+    found = []
+    for record in records:
+        if record.data.get("type") != "assistant":
+            continue
+        for block in content_blocks(record):
+            if isinstance(block, dict) and block.get("type") == "tool_use":
+                inp = block.get("input")
+                found.append(_Step(record.line, record.data.get("timestamp"), block.get("name") or "?",
+                                   inp if isinstance(inp, dict) else {}))
+    return found
+
+
+def step_signature(name: str, input: dict) -> str:
+    """Stable label for a tool call, coarse enough that two runs of the same recipe match."""
+    if name == "Skill":
+        skill = input.get("skill") if isinstance(input, dict) else None
+        return f"Skill:{skill}" if isinstance(skill, str) and skill else "Skill"
+    if name != "Bash":
+        return name
+    command = input.get("command") if isinstance(input, dict) else None
+    tokens = command.split() if isinstance(command, str) else []
+    if not tokens:
+        return "Bash"
+    kept = tokens[: 3 if tokens[0] in SCRIPT_RUNNERS else 2]
+    if len(kept) == 3 and kept[2].startswith("-"):
+        kept = kept[:2]
+    return "Bash:" + " ".join(kept)
+
+
+def _is_search(step: _Step) -> bool:
+    if step.name in SEARCH_TOOLS:
+        return True
+    if step.name == "Bash":
+        command = step.input.get("command")
+        tokens = command.split() if isinstance(command, str) else []
+        return bool(tokens) and tokens[0] in SEARCH_COMMANDS
+    return False
+
+
+def _describe(step: _Step) -> str:
+    target = (step.input.get("command") or step.input.get("pattern") or step.input.get("file_path")
+              or step.input.get("path") or "")
+    return f"{step.name} {target}".strip()
+
+
+def _starts_turn(record: Record) -> bool:
+    return any(not text.lstrip().startswith("<") for text in person_texts(record))
+
+
+# --- long searches ----------------------------------------------------------
+
+
+def detect_long_searches(loaded: LoadedSession, threshold: int = 8) -> list[Moment]:
+    """Turns where the agent ran `threshold` or more searches before its first edit.
+
+    A turn is the span between two genuine person messages. A turn with no edit is not reported,
+    and neither is a subagent file (it has no turns, and searching is its job).
+    """
+    if loaded.file.is_subagent:
+        return []
+    turns: list[list[Record]] = [[]]
+    for record in loaded.records:
+        if _starts_turn(record):
+            turns.append([])
+        turns[-1].append(record)
+
+    file = relative_file(loaded.file)
+    moments: list[Moment] = []
+    for turn in turns:
+        steps = _steps(turn)
+        first_edit = next((i for i, step in enumerate(steps) if step.name in EDIT_TOOLS), None)
+        if first_edit is None:
+            continue
+        searches = [step for step in steps[:first_edit] if _is_search(step)]
+        if len(searches) < threshold:
+            continue
+        examples = " | ".join(_describe(step) for step in searches[:LONG_SEARCH_EXAMPLES])
+        moments.append(Moment("long_search", loaded.file.session_id, file, searches[0].line,
+                              searches[0].timestamp, make_excerpt(examples),
+                              {"count": len(searches), "first_edit_line": steps[first_edit].line}))
+    return moments
+
+
+# --- repeated recipes -------------------------------------------------------
+
+
+def _session_start(loaded: LoadedSession) -> datetime:
+    stamps = [t for t in (parse_ts(r.data.get("timestamp")) for r in loaded.records) if t is not None]
+    return min(stamps) if stamps else datetime.max.replace(tzinfo=timezone.utc)
+
+
+def _contains(longer: tuple, shorter: tuple) -> bool:
+    n = len(shorter)
+    return any(longer[i:i + n] == shorter for i in range(len(longer) - n + 1))
+
+
+def detect_repeated_recipes(sessions: list[LoadedSession], min_len: int = 3, max_len: int = 6,
+                            min_sessions: int = 2) -> list[Moment]:
+    """Runs of consecutive tool calls that appear in at least `min_sessions` different main sessions.
+
+    Consecutive identical steps collapse to one first. Only maximal runs are reported: a run is
+    dropped when a longer reported run contains it and has the same session set. A run made only of
+    bare tool names (Read, Edit, ...) says nothing about a recipe and is never reported.
+    """
+    mains = sorted((s for s in sessions if not s.file.is_subagent),
+                   key=lambda s: (_session_start(s), s.file.session_id))
+    collapsed: dict[str, list[tuple[str, _Step]]] = {}
+    for loaded in mains:
+        run: list[tuple[str, _Step]] = []
+        for step in _steps(loaded.records):
+            sig = step_signature(step.name, step.input)
+            if not run or run[-1][0] != sig:
+                run.append((sig, step))
+        collapsed[loaded.file.session_id] = run
+    order = [s.file.session_id for s in mains]  # earliest session first
+    by_id = {s.file.session_id: s for s in mains}
+
+    reported: list[tuple[tuple, frozenset]] = []
+    moments: list[Moment] = []
+    for n in range(max_len, min_len - 1, -1):
+        found: dict[tuple, dict[str, int]] = {}
+        for sid in order:
+            sigs = [sig for sig, _ in collapsed[sid]]
+            for i in range(len(sigs) - n + 1):
+                found.setdefault(tuple(sigs[i:i + n]), {}).setdefault(sid, i)
+        for gram, where in found.items():
+            if len(where) < min_sessions or not any(":" in sig for sig in gram):
+                continue
+            members = frozenset(where)
+            if any(members == other and _contains(longer, gram) for longer, other in reported):
+                continue
+            reported.append((gram, members))
+            hits = [(sid, collapsed[sid][where[sid]][1]) for sid in order if sid in where]
+            first_sid, first_step = hits[0]
+            moments.append(Moment(
+                "repeated_recipe", first_sid, relative_file(by_id[first_sid].file), first_step.line,
+                first_step.timestamp, make_excerpt(" → ".join(gram)),
+                {"steps": list(gram),
+                 "sessions": [{"session_id": sid, "file": relative_file(by_id[sid].file), "line": step.line}
+                              for sid, step in hits]}))
+    rank = {sid: i for i, sid in enumerate(order)}
+    moments.sort(key=lambda m: (rank[m.session_id], m.line, -len(m.detail["steps"])))
     return moments
