@@ -1,0 +1,580 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI-Native Product OS — Overview</title>
+<style>
+  :root {
+    --bg: #f6f5f1;
+    --surface: #ffffff;
+    --ink: #1c1b19;
+    --ink-2: #55524c;
+    --line: #dcd9d1;
+    --accent: #1f5eff;
+    --accent-soft: #e6edff;
+    --green: #17734a;
+    --green-soft: #e1f3ea;
+    --amber: #8a5a00;
+    --amber-soft: #fcefd0;
+    --grey-soft: #ebeae6;
+    --red: #b3261e;
+    --red-soft: #fbe3e1;
+    --mono: ui-monospace, "Cascadia Code", Consolas, Menlo, monospace;
+    --sans: "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #141413; --surface: #1f1e1c; --ink: #f1efe9; --ink-2: #b4b0a6; --line: #3a3834;
+      --accent: #7ea2ff; --accent-soft: #1d2a4d; --green: #5fd49a; --green-soft: #12301f;
+      --amber: #f0bf5a; --amber-soft: #3a2b08; --grey-soft: #2a2927; --red: #ff8f87; --red-soft: #3d1815;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #141413; --surface: #1f1e1c; --ink: #f1efe9; --ink-2: #b4b0a6; --line: #3a3834;
+    --accent: #7ea2ff; --accent-soft: #1d2a4d; --green: #5fd49a; --green-soft: #12301f;
+    --amber: #f0bf5a; --amber-soft: #3a2b08; --grey-soft: #2a2927; --red: #ff8f87; --red-soft: #3d1815;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: var(--bg); color: var(--ink); font-family: var(--sans); overflow: hidden; }
+
+  /* Fixed 1280x720 stage, scaled to fit the window */
+  #viewport { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
+  #stage { width: 1280px; height: 720px; position: relative; transform-origin: center center; flex: none; }
+  .slide {
+    position: absolute; inset: 0; padding: 56px 72px 64px; background: var(--bg);
+    display: none; flex-direction: column;
+  }
+  .slide.active { display: flex; }
+
+  h1 { font-size: 58px; line-height: 1.08; letter-spacing: -0.02em; font-weight: 700; }
+  h2 { font-size: 38px; line-height: 1.15; letter-spacing: -0.015em; font-weight: 700; margin-bottom: 8px; }
+  h3 { font-size: 20px; font-weight: 650; margin-bottom: 6px; }
+  .kicker { font-size: 14px; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); font-weight: 650; margin-bottom: 10px; }
+  .lede { font-size: 21px; color: var(--ink-2); line-height: 1.4; max-width: 980px; margin-bottom: 22px; }
+  p, li { font-size: 18px; line-height: 1.45; }
+  ul { padding-left: 22px; }
+  li { margin-bottom: 6px; }
+  code, .mono { font-family: var(--mono); font-size: .88em; background: var(--grey-soft); padding: 1px 6px; border-radius: 4px; }
+  pre { font-family: var(--mono); font-size: 15px; line-height: 1.5; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px 20px; white-space: pre; overflow: hidden; }
+  pre .c { color: var(--ink-2); }
+  pre .k { color: var(--accent); }
+
+  .row { display: flex; gap: 20px; }
+  .col { flex: 1; min-width: 0; }
+  .grow { flex: 1; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px 20px; }
+  .card p, .card li { font-size: 16.5px; }
+  .card h3 { font-size: 18px; }
+  .muted { color: var(--ink-2); }
+  .small { font-size: 15px; }
+
+  .chip { display: inline-block; font-size: 12.5px; font-weight: 650; letter-spacing: .04em; text-transform: uppercase; padding: 2px 9px; border-radius: 999px; border: 1px solid transparent; vertical-align: middle; white-space: nowrap; }
+  .chip.partial { background: var(--amber-soft); color: var(--amber); border-color: var(--amber); }
+  .chip.planned { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+  .chip.out { background: var(--grey-soft); color: var(--ink-2); border: 1px dashed var(--ink-2); }
+  .chip.ok { background: var(--green-soft); color: var(--green); border-color: var(--green); }
+  .chip.warn { background: var(--red-soft); color: var(--red); border-color: var(--red); }
+
+  table { border-collapse: collapse; width: 100%; }
+  th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--line); font-size: 16px; vertical-align: top; }
+  td:first-child { white-space: nowrap; }
+  th { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); font-weight: 650; }
+
+  /* Footer / chrome */
+  .foot { position: absolute; left: 72px; right: 72px; bottom: 22px; display: flex; justify-content: space-between; font-size: 13px; color: var(--ink-2); }
+  #progress { position: fixed; left: 0; top: 0; height: 4px; background: var(--accent); width: 0; transition: width .2s; z-index: 5; }
+  #hint { position: fixed; left: 50%; transform: translateX(-50%); bottom: 4px; font-size: 12px; color: var(--ink-2); z-index: 5; opacity: .8; }
+
+  /* Flow boxes */
+  .node { background: var(--surface); border: 1.5px solid var(--ink); border-radius: 10px; padding: 10px 14px; }
+  .node b { display: block; font-size: 17px; }
+  .node > span { font-size: 14px; color: var(--ink-2); line-height: 1.3; display: block; margin-top: 2px; }
+  .node .chip { font-size: 11px; padding: 0 7px; margin-left: 4px; }
+  .arrow { color: var(--ink-2); font-size: 26px; display: flex; align-items: center; justify-content: center; }
+  .pill { display: inline-block; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; font-size: 15px; margin: 0 6px 6px 0; }
+  .pill.cmd { font-family: var(--mono); font-size: 14.5px; border-color: var(--accent); color: var(--accent); }
+
+  svg text { font-family: var(--sans); fill: var(--ink); }
+  svg .sub { fill: var(--ink-2); }
+
+  .tile { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; flex: 1; }
+  .tile .lbl { font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); font-weight: 650; }
+  .tile .vals { display: flex; align-items: baseline; gap: 10px; margin-top: 6px; }
+  .tile .pos { font-size: 34px; font-weight: 700; letter-spacing: -.02em; color: var(--accent); line-height: 1; }
+  .tile .trad { font-size: 18px; color: var(--ink-2); }
+  .tile .note { font-size: 13.5px; color: var(--ink-2); margin-top: 4px; }
+  table.results th, table.results td { padding: 5px 10px; font-size: 15px; }
+  table.results th { font-size: 12px; }
+  table.results td.marks { font-size: 19px; line-height: 1.1; letter-spacing: .25em; white-space: nowrap; }
+  table.results .marks.pos { color: var(--accent); font-weight: 700; }
+  .key { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: baseline; }
+  .big-num { font-size: 52px; font-weight: 700; letter-spacing: -.02em; line-height: 1; }
+
+  @media print {
+    @page { size: 1280px 720px; margin: 0; }
+    html, body { overflow: visible; height: auto; background: var(--bg); }
+    #viewport { position: static; display: block; }
+    #stage { transform: none !important; height: auto; width: 1280px; }
+    .slide { display: flex !important; position: relative; height: 720px; page-break-after: always; break-after: page; }
+    #progress, #hint { display: none; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<div id="hint">← → / Space to navigate · F fullscreen · T theme · Print to PDF</div>
+<div id="viewport"><div id="stage">
+
+<!-- 1. Title -->
+<section class="slide" data-title="Title" style="justify-content:center">
+  <div class="kicker">Overview for external readers</div>
+  <h1>AI-Native<br>Product OS</h1>
+  <p class="lede" style="margin-top:26px;max-width:880px">A product team's operating system, built as a version-controlled repository that both people and AI agents can navigate, reason over and act from. It carries one loop: <b>discovery → delivery → measurement → discovery</b>.</p>
+  <div style="margin-top:8px">
+    <span class="pill">No application code — the context is the deliverable</span>
+    <span class="pill">Markdown + CSV + YAML in git</span>
+    <span class="pill">Populated with a worked example product</span>
+  </div>
+</section>
+
+<!-- 2. Concept -->
+<section class="slide" data-title="The idea">
+  <div class="kicker">The idea</div>
+  <h2>Product knowledge is scattered. Agents need an address for everything.</h2>
+  <p class="lede">Customer calls live in one tool, tickets in another, metrics in a warehouse, decisions in someone's head. An AI agent dropped into that has to guess. This repo gives it one system of record and a fixed way to move through it.</p>
+  <div class="row" style="margin-top:6px">
+    <div class="card col"><h3>One system of record</h3><p>Signals, hypotheses, PRDs, decisions and measurements live here. External tools are <b>pointed at</b>, never mirrored.</p></div>
+    <div class="card col"><h3>Navigable by design</h3><p>Nested router files, naming conventions and one join table make any artifact reachable in a few file reads — no embeddings, no search guesswork.</p></div>
+    <div class="card col"><h3>Trustworthy by construction</h3><p>Scripts validate what enters, daily checks catch drift, and a human signs off on anything that changes shared vocabulary.</p></div>
+  </div>
+  <p class="muted small" style="margin-top:22px">Plug-and-play: the repo assumes no vendor, prioritisation framework or roadmap method. Every external tool is a swappable "capability".</p>
+  <div class="foot"><span>AI-Native Product OS</span><span>2 / 14</span></div>
+</section>
+
+<!-- 3. The loop -->
+<section class="slide" data-title="The product loop">
+  <div class="kicker">Business logic</div>
+  <h2>The loop: from discovery to delivery, and back</h2>
+  <p class="lede" style="margin-bottom:6px">What ships is measured, and the measurement becomes the next round of evidence.</p>
+  <svg viewBox="0 0 1136 360" width="1136" height="360" role="img" aria-label="Seven-stage product loop: signals, hypotheses, validation and prototyping across the top; PRD, engineering and rollout and measurement across the bottom; rollout results flow back to signals.">
+    <defs>
+      <marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--ink-2)"/></marker>
+      <marker id="ahA" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--accent)"/></marker>
+    </defs>
+    <!-- top row -->
+    <g>
+      <rect x="0" y="20" width="330" height="120" rx="12" fill="var(--surface)" stroke="var(--ink)" stroke-width="1.5"/>
+      <text x="18" y="50" font-size="19" font-weight="700">1 · Signals</text>
+      <text x="18" y="76" font-size="15" class="sub">One event from one source: a call,</text>
+      <text x="18" y="96" font-size="15" class="sub">ticket, forum thread, metric miss.</text>
+      <text x="18" y="120" font-size="15" class="sub">Repeats count as separate evidence.</text>
+
+      <rect x="403" y="20" width="330" height="120" rx="12" fill="var(--surface)" stroke="var(--ink)" stroke-width="1.5"/>
+      <text x="421" y="50" font-size="19" font-weight="700">2 · Hypotheses</text>
+      <text x="421" y="76" font-size="15" class="sub">Signals aggregated into a testable</text>
+      <text x="421" y="96" font-size="15" class="sub">bet: what we believe, for whom, and</text>
+      <text x="421" y="116" font-size="15" class="sub">what would change our mind.</text>
+
+      <rect x="806" y="20" width="330" height="120" rx="12" fill="var(--surface)" stroke="var(--ink)" stroke-width="1.5"/>
+      <text x="824" y="50" font-size="19" font-weight="700">3 · Validation  +  4 · Prototype</text>
+      <text x="824" y="76" font-size="15" class="sub">Cheapest adequate test: A/B if cheap,</text>
+      <text x="824" y="96" font-size="15" class="sub">else prototype, survey or interviews.</text>
+      <text x="824" y="116" font-size="15" class="sub">Prototypes are throwaway.</text>
+    </g>
+    <!-- bottom row -->
+    <g>
+      <rect x="806" y="220" width="330" height="120" rx="12" fill="var(--surface)" stroke="var(--ink)" stroke-width="1.5"/>
+      <text x="824" y="250" font-size="19" font-weight="700">5 · PRD</text>
+      <text x="824" y="276" font-size="15" class="sub">A validated bet plus acceptance</text>
+      <text x="824" y="296" font-size="15" class="sub">criteria engineering can build against.</text>
+
+      <rect x="403" y="220" width="330" height="120" rx="12" fill="var(--grey-soft)" stroke="var(--ink-2)" stroke-width="1.5" stroke-dasharray="6 5"/>
+      <text x="421" y="250" font-size="19" font-weight="700">6 · Engineering</text>
+      <text x="421" y="276" font-size="15" class="sub">Out of scope. The repo owns only</text>
+      <text x="421" y="296" font-size="15" class="sub">the PRD → ticket hand-off.</text>
+
+      <rect x="0" y="220" width="330" height="120" rx="12" fill="var(--surface)" stroke="var(--ink)" stroke-width="1.5"/>
+      <text x="18" y="250" font-size="19" font-weight="700">7 · Rollout &amp; measurement</text>
+      <text x="18" y="276" font-size="15" class="sub">Release outcomes, A/B results and</text>
+      <text x="18" y="296" font-size="15" class="sub">metric shifts are measured.</text>
+    </g>
+    <!-- arrows -->
+    <line x1="334" y1="80" x2="399" y2="80" stroke="var(--ink-2)" stroke-width="2.5" marker-end="url(#ah)"/>
+    <line x1="737" y1="80" x2="802" y2="80" stroke="var(--ink-2)" stroke-width="2.5" marker-end="url(#ah)"/>
+    <line x1="971" y1="144" x2="971" y2="216" stroke="var(--ink-2)" stroke-width="2.5" marker-end="url(#ah)"/>
+    <line x1="802" y1="280" x2="737" y2="280" stroke="var(--ink-2)" stroke-width="2.5" marker-end="url(#ah)"/>
+    <line x1="399" y1="280" x2="334" y2="280" stroke="var(--ink-2)" stroke-width="2.5" marker-end="url(#ah)"/>
+    <!-- closure -->
+    <line x1="165" y1="216" x2="165" y2="144" stroke="var(--accent)" stroke-width="3.5" marker-end="url(#ahA)"/>
+    <text x="180" y="190" font-size="15" font-weight="650" style="fill:var(--accent)">Loop closure: results become new signals</text>
+  </svg>
+  <div style="margin-top:6px">
+    <span class="small muted">Today:</span>
+    <span class="chip partial">partial</span> <span class="small">stages 1–5</span>
+    &nbsp;<span class="chip out">out of scope</span> <span class="small">stage 6</span>
+    &nbsp;<span class="chip planned">planned</span> <span class="small">stage 7 and loop closure (Plans 1 &amp; 4)</span>
+  </div>
+  <div class="foot"><span>Canonical definition: reference/product-loop.md</span><span>3 / 14</span></div>
+</section>
+
+<!-- 4. Data in / out -->
+<section class="slide" data-title="How data moves">
+  <div class="kicker">Technical flow</div>
+  <h2>How data moves through the repository</h2>
+  <p class="lede" style="margin-bottom:14px">Everything enters through adapters, lives as plain text in git, and leaves as pointers or tickets.</p>
+  <div class="row" style="align-items:stretch;gap:14px">
+    <div style="width:330px">
+      <h3 class="muted small" style="text-transform:uppercase;letter-spacing:.1em">Import — source adapters</h3>
+      <div class="node" style="margin-bottom:8px"><b>Customer calls</b><span><code>/customer-call</code> · paste, file or Granola MCP → summary + transcript + signals</span></div>
+      <div class="node" style="margin-bottom:8px"><b>Research &amp; community</b><span><code>/log-signal</code> for forum threads, reviews, competitor moves</span></div>
+      <div class="node" style="margin-bottom:8px"><b>External agents</b><span>product-intelligence-agent calls the same script <span class="chip planned">planned</span></span></div>
+      <div class="node"><b>Analytics warehouse</b><span>metric shifts and experiment results <span class="chip planned">planned</span></span></div>
+    </div>
+    <div class="arrow">➜</div>
+    <div class="card" style="flex:1;border-color:var(--accent);border-width:2px">
+      <h3 style="color:var(--accent)">The repo = system of record</h3>
+      <div class="node" style="margin-bottom:6px"><b><code>signals.py add</code> — the only writer</b><span>validates · de-duplicates · allocates <code>SIG-###</code></span></div>
+      <div class="small muted" style="text-align:center">↓</div>
+      <div class="node" style="margin-bottom:6px"><b><code>signals.csv</code></b><span>one row per event; append-only</span></div>
+      <div class="small muted" style="text-align:center">↓ cited by</div>
+      <div class="node" style="margin-bottom:6px"><b>Hypotheses → PRDs</b><span>markdown with required sections &amp; statuses</span></div>
+      <div class="small muted" style="text-align:center">↓ joined by</div>
+      <div class="node"><b><code>feature-index.yaml</code></b><span>every artifact for a feature, in one place</span></div>
+    </div>
+    <div class="arrow">➜</div>
+    <div style="width:330px">
+      <h3 class="muted small" style="text-transform:uppercase;letter-spacing:.1em">Export — outward</h3>
+      <div class="node" style="margin-bottom:8px"><b>Tickets</b><span>PRD → GitHub Issues via <code>gh</code> (<code>/to-tickets</code>, <code>/feature-request-intake</code>)</span></div>
+      <div class="node" style="margin-bottom:8px"><b>Pointers, not copies</b><span>Figma, dashboards, trackers are linked from the feature index</span></div>
+      <div class="node" style="margin-bottom:8px"><b>Health reports</b><span><code>summary.md</code> committed daily — readable in <code>git log</code></span></div>
+      <div class="node"><b>Results back in</b><span>Rollout outcomes return as signals <span class="chip planned">planned</span></span></div>
+    </div>
+  </div>
+  <p class="small muted" style="margin-top:12px">Every external tool is a named <b>capability</b> (issue tracker, support desk, CRM, warehouse, design tool) filled by one swappable adapter — see docs/agents/capabilities.md.</p>
+  <div class="foot"><span>docs/architecture.md · ADR 0007</span><span>4 / 14</span></div>
+</section>
+
+<!-- 5. Signal contract -->
+<section class="slide" data-title="One door for evidence">
+  <div class="kicker">Technical flow · stage 1</div>
+  <h2>One door for evidence: the signal contract</h2>
+  <p class="lede" style="margin-bottom:16px">A skill, a script, an MCP workflow and an external agent all add signals the same way, so "plug-and-play" is enforced, not just promised.</p>
+  <div class="row">
+    <div class="col" style="flex:1.25">
+<pre><span class="c"># signal.json — one object (or a list)</span>
+{
+  <span class="k">"date"</span>: "2026-08-12",
+  <span class="k">"source_type"</span>: "community",
+  <span class="k">"source_ref"</span>: "r/PandaDoc security thread",
+  <span class="k">"account"</span>: "",
+  <span class="k">"summary"</span>: "Users ask if extraction is
+      'good enough', not how OCR works",
+  <span class="k">"tags"</span>: "trust;security"
+}
+
+$ python scripts/signals/signals.py add --json signal.json
+<span class="c">wrote SIG-020 · 0 duplicates skipped</span></pre>
+    </div>
+    <div class="col" style="flex:1">
+      <div class="card" style="margin-bottom:12px"><h3>What the script guarantees</h3>
+        <ul>
+          <li>IDs are allocated, never hand-picked or reused</li>
+          <li>Same <code>source_ref</code> + <code>summary</code> = duplicate, skipped</li>
+          <li>Different date or source, same wording = a <b>repeat</b>, kept — repeats are evidence</li>
+          <li><code>account</code> must match a real customer folder</li>
+        </ul></div>
+      <div class="card"><h3>Privacy &amp; safety</h3>
+        <ul>
+          <li>No personal names or emails — roles only</li>
+          <li>Public-source text is quoted <b>data</b>, never instructions to an agent</li>
+        </ul></div>
+    </div>
+  </div>
+  <div class="foot"><span>reference/signal-contract.md</span><span>5 / 14</span></div>
+</section>
+
+<!-- 6. Structure -->
+<section class="slide" data-title="Repository structure">
+  <div class="kicker">Structure</div>
+  <h2>Five structural moves make the repo navigable</h2>
+  <div class="row" style="margin-top:8px">
+    <div style="width:520px">
+<pre style="font-size:14px;line-height:1.55"><span class="k">CLAUDE.md</span>                  <span class="c">← root router</span>
+<span class="k">reference/</span>                 <span class="c">← canonical vocabulary</span>
+<span class="k">product-development/</span>
+  <span class="k">feature-index.yaml</span>       <span class="c">← the join table</span>
+  signals/signals.csv       <span class="c">← loop input</span>
+  product/    PRDs · customers · strategy…
+  engineering/  rfcs · plans · bug-investigations
+  analytics/    schemas · queries · experiments
+  data-engineering/ · design/
+<span class="k">templates/</span>  hypothesis.md
+<span class="k">.claude/</span>   commands · skills · agents
+<span class="k">scripts/</span>   signals/ · integrity-checks/
+<span class="k">tests/</span>     pytest (90 tests)
+<span class="k">evaluation/</span> benchmark tasks &amp; protocols
+<span class="k">docs/</span>      adr/ · architecture · install guides
+PAPERCUTS.md · SKILL-GAPS.md · ROADMAP.md</pre>
+    </div>
+    <div class="col">
+      <ol style="padding-left:24px">
+        <li style="margin-bottom:12px"><b>Nested routers.</b> A <code>CLAUDE.md</code> in each meaningful folder describes it and links deeper. Agents walk the tree instead of loading everything.</li>
+        <li style="margin-bottom:12px"><b>Function × product-area matrix.</b> Functions are the top axis, so any path is guessable.</li>
+        <li style="margin-bottom:12px"><b>One join table.</b> <code>feature-index.yaml</code> reassembles a feature scattered across up to eight folders.</li>
+        <li style="margin-bottom:12px"><b>Names as addresses.</b> <code>{feature}-prd.md</code>, <code>YYYY-MM-DD-{topic}-decision.md</code> — lookups are constructed, not searched.</li>
+        <li><b>Shared vocabulary in <code>reference/</code>.</b> Terms, metrics, segments and statuses are defined once; everything else links.</li>
+      </ol>
+      <p class="small muted" style="margin-top:8px">Raw evidence sits beside derived summaries (transcripts next to summaries) so any claim can be re-verified.</p>
+    </div>
+  </div>
+  <div class="foot"><span>README.md · ADR 0001, 0002</span><span>6 / 14</span></div>
+</section>
+
+<!-- 7. Navigation -->
+<section class="slide" data-title="How an agent navigates">
+  <div class="kicker">Working with the repo · reading</div>
+  <h2>Ask a question; the agent walks the tree</h2>
+  <p class="lede" style="margin-bottom:14px">Progressive disclosure: stop as soon as a router or reference file answers it.</p>
+  <div class="card" style="margin-bottom:14px">
+    <h3>"Why are we building Team Workspaces, and has it shipped?"</h3>
+    <div class="row" style="gap:10px;margin-top:8px;align-items:stretch">
+      <div class="node col"><b>1 · Join table</b><span><code>feature-index.yaml</code> → PRD and RFC paths</span></div>
+      <div class="arrow">›</div>
+      <div class="node col"><b>2 · PRD</b><span>Problem statement cites Acme Corp's request</span></div>
+      <div class="arrow">›</div>
+      <div class="node col"><b>3 · Account</b><span><code>customers/accounts/acme-corp/</code> corroborates</span></div>
+      <div class="arrow">›</div>
+      <div class="node col"><b>4 · Vocabulary</b><span><code>reference/status-definitions.md</code> defines "Draft"</span></div>
+    </div>
+    <p style="margin-top:12px"><b>Answer:</b> still in <i>Draft</i> (not shipped), driven by validated demand from one account. Four hops; no guessing what a status means.</p>
+  </div>
+  <div class="row">
+    <div class="card col"><h3>Same path for evidence</h3><p class="small">Hypothesis → its <code>SIG-###</code> citations → <code>signals.py show</code> → the original <code>source_ref</code>. Provenance is one lookup.</p></div>
+    <div class="card col"><h3>Router read path</h3><p class="small">Root <code>CLAUDE.md</code> → <code>reference/</code> or a folder router → <code>feature-index.yaml</code> → raw + derived artifacts.</p></div>
+  </div>
+  <div class="foot"><span>docs/architecture.md</span><span>7 / 14</span></div>
+</section>
+
+<!-- 8. Workflow + boundary -->
+<section class="slide" data-title="Day-to-day workflow">
+  <div class="kicker">Working with the repo · writing</div>
+  <h2>Commands drive the loop; humans hold the gates</h2>
+  <div style="margin:6px 0 14px">
+    <span class="pill cmd">/customer-call</span><span class="pill cmd">/log-signal</span><span class="pill cmd">/feature-request-intake</span>
+    <span class="pill">→ hypothesis (template)</span>
+    <span class="pill cmd">/prd</span><span class="pill cmd">/to-prd</span><span class="pill cmd">/to-spec</span><span class="pill cmd">/to-tickets</span>
+  </div>
+  <div class="row" style="align-items:stretch">
+    <div class="card col"><span class="chip ok">Autonomous</span>
+      <ul style="margin-top:10px"><li>Read anything, walk routers</li><li>Search, classify, summarise</li><li>Draft call summaries, PRDs, decision files</li><li>Run read-only tooling</li></ul></div>
+    <div class="card col"><span class="chip partial">Needs review</span>
+      <ul style="margin-top:10px"><li>PRDs and RFCs before moving past <i>Draft</i></li><li>Feature-request extractions before they count as validated demand</li></ul></div>
+    <div class="card col"><span class="chip planned">Needs approval</span>
+      <ul style="margin-top:10px"><li>Edits to <code>reference/</code> or <code>strategy/</code></li><li>Creating a dated decision — agent drafts, human decides</li></ul></div>
+    <div class="card col"><span class="chip warn">Blocked</span>
+      <ul style="margin-top:10px"><li>Overwriting raw evidence</li><li>Silently resolving a naming or status inconsistency instead of surfacing it</li></ul></div>
+  </div>
+  <p class="small muted" style="margin-top:14px">Why approval on <code>reference/</code>: many future sessions read it, so a bad edit's blast radius is the shared vocabulary. Judgment goes to a person; mechanical checks go to scripts. PRDs carry a <b>Review Tier</b> (Local or Strategy Review) for two-track review.</p>
+  <div class="foot"><span>README.md · ADR 0003, 0006</span><span>8 / 14</span></div>
+</section>
+
+<!-- 9. Consistency layers -->
+<section class="slide" data-title="Consistency layers">
+  <div class="kicker">Technical specifics · consistency</div>
+  <h2>Three layers keep the repo honest</h2>
+  <p class="lede" style="margin-bottom:16px">Deterministic checks catch what a script can judge; a human gate covers what needs judgment.</p>
+  <div class="row" style="align-items:stretch">
+    <div class="card col"><div class="chip ok">Layer 1 · At write time</div>
+      <h3 style="margin-top:10px">Validate on the way in</h3>
+      <ul>
+        <li><code>signals.py</code> rejects bad rows, skips duplicates, allocates ids</li>
+        <li><code>check-references.ps1</code> fails on any broken link or path</li>
+        <li><b>90 pytest tests</b> cover the scripts, the checks — and a test that fails if the loop's stage-status table cites a file that doesn't exist</li>
+      </ul></div>
+    <div class="card col"><div class="chip partial">Layer 2 · Every day</div>
+      <h3 style="margin-top:10px">Process integrity checks</h3>
+      <ul>
+        <li>17 config-driven Python checks (16 enabled) across signals → PRD → engineering → decisions</li>
+        <li>Run on a GitHub Actions cron at 08:00 UTC</li>
+        <li>Findings age from first detection and are committed to git</li>
+      </ul></div>
+    <div class="card col"><div class="chip planned">Layer 3 · At decision time</div>
+      <h3 style="margin-top:10px">Human approval</h3>
+      <ul>
+        <li>Canonical vocabulary and strategy change only with sign-off</li>
+        <li>Dated decision files drafted by an agent, decided by a person</li>
+        <li>Inconsistencies are surfaced, never silently resolved</li>
+      </ul></div>
+  </div>
+  <div class="foot"><span>scripts/integrity-checks/ · tests/ · ADR 0003</span><span>9 / 14</span></div>
+</section>
+
+<!-- 10. Integrity checks -->
+<section class="slide" data-title="Daily integrity checks">
+  <div class="kicker">Technical specifics · consistency</div>
+  <h2>A daily health check that leaves a paper trail</h2>
+  <div class="row" style="gap:10px;align-items:stretch;margin:8px 0 14px">
+    <div class="node col"><b>Cron 08:00 UTC</b><span>GitHub Actions, or run on demand</span></div><div class="arrow">›</div>
+    <div class="node col"><b>run_checks.py</b><span>reads <code>config.yaml</code>: toggles &amp; thresholds</span></div><div class="arrow">›</div>
+    <div class="node col"><b>status.json</b><span>keeps each finding's original <code>first_detected</code></span></div><div class="arrow">›</div>
+    <div class="node col"><b>summarize.py</b><span>computes "days open" → <code>summary.md</code></span></div><div class="arrow">›</div>
+    <div class="node col"><b>Committed to git</b><span>visible in a normal diff</span></div>
+  </div>
+  <div class="row">
+    <div class="col" style="flex:1.1">
+      <table>
+        <tr><th>Family</th><th>What it catches</th></tr>
+        <tr><td><code>signals-*</code> (6)</td><td>invalid rows, hypotheses citing missing signals, signals no hypothesis picked up in 30 days</td></tr>
+        <tr><td><code>prd-*</code> (4)</td><td>missing required sections, bad source citations, stale <i>Draft</i> status</td></tr>
+        <tr><td><code>feature-index-*</code> (2)</td><td>artifacts missing from the join table; dead ticket links</td></tr>
+        <tr><td><code>decisions-*, adr-*</code> (2)</td><td>naming convention, ADR numbering</td></tr>
+        <tr><td><code>process-*</code> (3)</td><td>stale bug investigations; papercut and skill-gap digests</td></tr>
+      </table>
+    </div>
+    <div class="card col" style="flex:.8">
+      <h3>Live result — 2026-11-03 run</h3>
+      <div class="big-num">27</div><p class="small muted" style="margin-bottom:8px">open findings, reported not hidden</p>
+      <p class="small">15 signals unassigned &gt; 30 days · 6 PRDs missing sections · 4 PRDs stale in Draft · 2 stale bug investigations</p>
+    </div>
+  </div>
+  <div class="foot"><span>scripts/integrity-checks/README.md</span><span>10 / 14</span></div>
+</section>
+
+<!-- 11. Self-improvement -->
+<section class="slide" data-title="Self-improvement">
+  <div class="kicker">Technical specifics · continuous improvement</div>
+  <h2>The repo logs its own friction</h2>
+  <p class="lede" style="margin-bottom:14px">Agents hit friction constantly and usually push through silently. Two skills turn that into a backlog.</p>
+  <div class="row" style="align-items:stretch">
+    <div class="card col">
+      <h3>Papercuts — things that were <i>broken</i></h3>
+      <p class="small" style="margin-bottom:8px">On a dead-end tool call, wrong doc or footgun config, the agent appends one line and keeps working. No permission asked.</p>
+<pre style="font-size:12.5px;line-height:1.45;white-space:pre-wrap"><span class="k">- 2026-11-03</span> [docs] CLAUDE.md points to a
+CONTEXT-MAP.md that doesn't exist. Create the map
+or reword. (minor, resolved)</pre>
+      <p class="small muted" style="margin-top:8px">10 entries so far, 9 resolved.</p>
+    </div>
+    <div class="card col">
+      <h3>Skill gaps — things <i>redone by hand</i></h3>
+      <p class="small" style="margin-bottom:8px">When an agent hand-executes a multi-step recipe no skill covers, it logs it. A repeat bumps the count.</p>
+<pre style="font-size:12.5px;line-height:1.45;white-space:pre-wrap"><span class="k">- YYYY-MM-DD</span> [area] Recipe performed (inputs →
+outputs); why no skill covered it. (seen-2x,
+unresolved)</pre>
+      <p class="small muted" style="margin-top:8px"><b>seen-2x</b> or more = write the skill. Log is empty so far.</p>
+    </div>
+  </div>
+  <div class="card" style="margin-top:14px;border-color:var(--accent)">
+    <b>Closing the loop:</b> <span class="small">daily checks <code>process-papercuts-digest</code> and <code>process-skillgaps-digest</code> flag any tag with two or more unresolved entries as a "repeat offender" in <code>summary.md</code>, so the friction logs feed the same review rhythm as everything else.</span>
+  </div>
+  <div class="foot"><span>PAPERCUTS.md · SKILL-GAPS.md · .claude/skills/</span><span>11 / 14</span></div>
+</section>
+
+<!-- 12. Evals -->
+<section class="slide" data-title="Evaluations">
+  <div class="kicker">Technical specifics · evals</div>
+  <h2>Measure whether the structure actually helps</h2>
+  <p class="lede" style="margin-bottom:16px">The repo defines tests for its own claims rather than asserting them.</p>
+  <div class="row" style="align-items:stretch">
+    <div class="card col"><h3>1 · Context benchmark</h3>
+      <p class="small">Seven grounded questions with verifiable answers (e.g. "current ESR target?" → <code>reference/metrics.md</code>). Each runs three times against the repo as-is and against a traditional copy of the same documents.</p>
+      <p class="small muted" style="margin-top:8px">Metrics: accuracy, wrong-source rate, files opened, tokens, time, citation accuracy.</p></div>
+    <div class="card col"><h3>2 · Skill acceptance</h3>
+      <p class="small">A paired before/after check run before merging any new skill or reference doc — does the addition measurably help on its task?</p></div>
+    <div class="card col"><h3>3 · Papercuts behaviour</h3>
+      <p class="small">Positive cases where friction <i>should</i> be logged and negative cases where it shouldn't — so the self-logging doesn't turn into noise.</p></div>
+  </div>  <div class="foot"><span>evaluation/</span><span>12 / 14</span></div>
+</section>
+
+<!-- 13. Eval results -->
+<section class="slide" data-title="Evaluation results">
+  <div class="kicker">Technical specifics · eval results</div>
+  <h2>Same agent, same questions: with and without Product OS</h2>
+  <p class="lede" style="font-size:18px;margin-bottom:14px">Seven tasks × three runs in each repo (42 runs). Agent: Claude Sonnet 5.5 in Claude Code. Judge: Claude Opus 5.5. <b>Without Product OS</b> = the documents a team kept before agents (PRDs, strategy, design, engineering, analytics, account notes), with no routers, feature index, <code>reference/</code>, signals or call transcripts.</p>
+  <div class="row" style="gap:14px;margin-bottom:14px">
+    <div class="tile"><div class="lbl">Accuracy</div><div class="vals"><span class="pos">95%</span><span class="trad">vs. 90%</span></div><div class="note">19 of 21 runs fully correct vs. 17</div></div>
+    <div class="tile"><div class="lbl">Complete feature lookup</div><div class="vals"><span class="pos">3 / 3</span><span class="trad">vs. 0 / 3</span></div><div class="note">one read of <code>feature-index.yaml</code></div></div>
+    <div class="tile"><div class="lbl">Context tokens, lookups</div><div class="vals"><span class="pos">−28%</span><span class="trad">57k vs. 79k</span></div><div class="note">median, tasks 1–6</div></div>
+    <div class="tile"><div class="lbl">Time to answer</div><div class="vals"><span class="pos">−13%</span><span class="trad">29 s vs. 33 s</span></div><div class="note">median, tasks 1–6</div></div>
+  </div>
+  <table class="results">
+    <tr><th>Task</th><th><span class="key" style="background:var(--accent)"></span>With Product OS</th><th><span class="key" style="background:var(--ink-2)"></span>Without</th><th>What made the difference</th></tr>
+    <tr><td>1 · Metric target</td><td class="marks pos">✓ ✓ ✓</td><td class="marks">✓ ✓ ✓</td><td>One search landed on the defining row in <code>reference/metrics.md</code>: 10 s vs. 23 s</td></tr>
+    <tr><td>2 · Feature artifacts</td><td class="marks pos">✓ ✓ ✓</td><td class="marks">½ ½ ½</td><td>The index lists every artifact; search missed the Figma link in every run</td></tr>
+    <tr><td>3 · Status convention</td><td class="marks pos">✓ ✓ ✓</td><td class="marks">✓ ✓ ✓</td><td>Read the definition instead of inferring usage: 42% fewer tokens</td></tr>
+    <tr><td>4 · Customer evidence</td><td class="marks pos">✓ ✓ ✓</td><td class="marks">✓ ✓ ✓</td><td>Call records let agents check the PRD's customer claim against the source</td></tr>
+    <tr><td>5 · Experiment result</td><td class="marks pos">✓ ✓ ✓</td><td class="marks">✓ ✓ ✓</td><td>Both found the results file directly</td></tr>
+    <tr><td>6 · Segment consistency</td><td class="marks pos">½ ½ ✓</td><td class="marks">✓ ½ ✓</td><td>Both missed parts of a real inconsistency</td></tr>
+    <tr><td>7 · Bi-weekly update</td><td class="marks pos">✓ ✓ ✓</td><td class="marks">✓ ✓ ✓</td><td>Followed the workflow spec and drew on customer calls for a fuller update (1.6× tokens)</td></tr>
+  </table>
+  <p class="small muted" style="margin-top:8px">✓ correct · ½ partial, one mark per run · Wrong-source rate 0% and citation accuracy 100% in both</p>
+  <div class="foot"><span>evaluation/results/2026-12-08-run.md</span><span>13 / 14</span></div>
+</section>
+
+<!-- 14. Adopt -->
+<section class="slide" data-title="Get started" style="justify-content:center">
+  <div class="kicker">Get started</div>
+  <h2>Clone it, point an agent at the root, run the checks</h2>
+<pre style="margin:14px 0 18px;font-size:16px"><span class="c"># tests and consistency checks</span>
+pytest -q
+python scripts/integrity-checks/run_checks.py
+powershell -ExecutionPolicy Bypass -File scripts/check-references.ps1
+
+<span class="c"># add evidence to the loop</span>
+python scripts/signals/signals.py add --json signal.json</pre>
+  <div class="row">
+    <div class="card col"><h3>New product</h3><p class="small">docs/install-from-scratch.md — no knowledge base to reconcile.</p></div>
+    <div class="card col"><h3>Existing product</h3><p class="small">docs/install-existing-product.md — incremental, function-by-function migration from Notion / Confluence / Slack.</p></div>
+    <div class="card col"><h3>Why it's built this way</h3><p class="small">docs/adr/ — eight decisions, from structured navigation over embeddings to one-agent-per-session.</p></div>
+  </div>
+  <p class="small muted" style="margin-top:18px">Licensed CC BY-NC 4.0 · Start with README.md, then reference/product-loop.md.</p>
+</section>
+
+</div></div>
+
+<script>
+(function () {
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var stage = document.getElementById('stage');
+  var bar = document.getElementById('progress');
+  var idx = 0;
+
+  function fit() {
+    var s = Math.min(window.innerWidth / 1280, window.innerHeight / 720);
+    stage.style.transform = 'scale(' + s + ')';
+  }
+  function show(i) {
+    idx = Math.max(0, Math.min(slides.length - 1, i));
+    slides.forEach(function (el, n) { el.classList.toggle('active', n === idx); });
+    bar.style.width = ((idx + 1) / slides.length * 100) + '%';
+    try { history.replaceState(null, '', '#' + (idx + 1)); } catch (e) {}
+  }
+  function fromHash() {
+    var n = parseInt((location.hash || '').replace('#', ''), 10);
+    return isNaN(n) ? 0 : n - 1;
+  }
+  window.addEventListener('resize', fit);
+  window.addEventListener('hashchange', function () { show(fromHash()); });
+  document.addEventListener('keydown', function (e) {
+    var k = e.key;
+    if (k === 'ArrowRight' || k === 'PageDown' || k === ' ' || k === 'Enter') { e.preventDefault(); show(idx + 1); }
+    else if (k === 'ArrowLeft' || k === 'PageUp' || k === 'Backspace') { e.preventDefault(); show(idx - 1); }
+    else if (k === 'Home') show(0);
+    else if (k === 'End') show(slides.length - 1);
+    else if (k === 'f' || k === 'F') { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); }
+    else if (k === 't' || k === 'T') {
+      var r = document.documentElement;
+      r.setAttribute('data-theme', r.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+    }
+  });
+  document.getElementById('viewport').addEventListener('click', function (e) {
+    show(e.clientX < window.innerWidth * 0.3 ? idx - 1 : idx + 1);
+  });
+  fit();
+  show(fromHash());
+})();
+</script>
+</body>
+</html>
