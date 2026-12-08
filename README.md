@@ -153,7 +153,6 @@ Two step-by-step guides, depending on where the team is starting from:
 ## Limitations
 
 - **The loop is only partly closed.** Signals have one store and entry point, and the analytics sweep feeds metric shifts and experiment results back in. There is no support-desk adapter yet, rollout outcomes beyond watched metrics are logged by hand, and the seeded metric snapshots are example data until a team captures real values.
-- **The evaluation has never been run.** The methodology exists and `evaluation/results/` is empty. Treat every claim here about the structure "helping" as a hypothesis with a defined test, not a measured result.
 - **Structured navigation degrades on unstructured collections.** `competitive-research/` is closer to a document pile than an addressable table (the customer `Insights/` folder, also flagged, is now the structured `signals.csv`; see [ADR 0001](docs/adr/0001-structured-navigation-over-embeddings.md)).
 - **Unwired artifacts are detected, not fixed.** The `feature-index-join-completeness` integrity check detects artifacts missing from `feature-index.yaml`, but nothing writes the entries automatically.
 - **No automated staleness or conflict detection for content.** A decision file that contradicts an earlier one, or a reference definition nobody has touched since its dependents changed, isn't caught.
