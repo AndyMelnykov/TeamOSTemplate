@@ -4,9 +4,6 @@ A roadmap of decisions, not a wishlist — each item states why it matters, not 
 
 ## Now
 
-### Run the evaluation protocol and publish real results
-**Why:** `evaluation/task-set.md` and `evaluation/protocol.md` define a real methodology, but `evaluation/results/` is empty. Every claim in the README about the structure "helping" is currently a hypothesis with a defined test, not a measured result — this repo shouldn't claim reliability it hasn't measured.
-
 ### Plan 1 — Signals
 **Why:** Every input to the loop (calls, research, tickets, analytics, external agents) needs to be added the same way, or "plug-and-play" is only a slogan. One store of signals, one script that writes it. See [plan 1](docs/superpowers/plans/2026-11-03-plan1-signals.md).
 
@@ -65,4 +62,5 @@ A roadmap of decisions, not a wishlist — each item states why it matters, not 
 - **PRD self-review before sharing ("CPO check")** — `.claude/commands/prd.md` Step 6 validates section completeness, `Status` validity, metric name/target match against `reference/metrics.md`, and that `Sources` citations resolve, before a PRD is treated as ready. Scoped to PRDs only; decision-file validation remains open (see "Canonical-document validation" above).
 - **Feature-request intake** — `.claude/commands/feature-request-intake.md` and `.claude/skills/feature-request-intake/SKILL.md` turn a raw ask into a structured, function-routed GitHub issue (dedup-checked against `feature-index.yaml` and open `feature-request` issues, evidence-searched against customer call summaries, SLA-assigned per `reference/sla-policy.md`). Filed issues start unlabeled for `.claude/skills/triage/SKILL.md` to pick up from `needs-triage`.
 - **Two-track PRD review ("Review Tier")** — PRDs now carry a `**Review Tier**` field (`Local` | `Strategy Review`); `/prd`'s Step 6 CPO check holds a `Strategy Review`-tier PRD at `In Review` until a decision file resolving it exists under `product-development/product/strategy/`, which routes it through the existing human-approval gate in [ADR 0003](docs/adr/0003-human-approval-for-canonical-writes.md). See [ADR 0006](docs/adr/0006-two-track-prd-review.md).
+- **Evaluation run and results** — `scripts/evaluation/evaluate.py` runs [`evaluation/protocol.md`](evaluation/protocol.md) end to end (Product OS vs. a traditional copy of the same documents, LLM judge); first results in [`evaluation/results/2026-12-08-run.md`](evaluation/results/2026-12-08-run.md).
 - **Repo integrity checks** — `scripts/integrity-checks/` runs a config-driven suite of Python checks (Signals/Hypothesis chain integrity, feature-index.yaml join-table completeness, PRD content completeness and staleness, decision/ADR naming conventions, backlog staleness for bug investigations/PAPERCUTS.md/SKILL-GAPS.md) on a daily GitHub Actions schedule (`.github/workflows/integrity-checks.yml`), committing `reports/status.json` (first-detected tracking) and `reports/summary.md` back to the repo. See `scripts/integrity-checks/README.md`.
