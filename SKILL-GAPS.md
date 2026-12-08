@@ -25,3 +25,4 @@ Periodically skim **Log** below. Any entry at `seen-2x` or higher is a real sign
 ## Log
 
 <!-- Newest entries at the bottom. Append here, or bump an existing matching entry's count and date — do not remove existing entries. -->
+- **2026-12-07** [evaluation] Ran a skill scenario eval by hand: generate fixtures, run the skill headless, read the report, score each case, edit the skill, repeat, then write a counts-only results file. No skill or script drives that loop. (seen-1x, unresolved)

@@ -2,3 +2,9 @@ __pycache__/
 *.pyc
 .pytest_cache/
 local_changed.txt
+
+# Local-only working docs (plans, specs) - never pushed
+docs/superpowers/
+
+# Local-only gap analysis - never pushed
+docs/gap-analysis-product-loop-2026-11-03.md
