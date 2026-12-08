@@ -70,7 +70,7 @@ Every path below is a real file, not an illustration.
 4. Check the canonical status enum: [`reference/status-definitions.md`](reference/status-definitions.md) → the PRD's `**Status**` is `Draft`, meaning *"being written; not yet shared for feedback."*
 5. Answer: *Team Workspaces is still in Draft (not shipped). It's driven by validated demand from Acme Corp.*
 
-Five file reads, no guessing what "Draft" means, no duplicated definitions. Run the same question against `evaluation/task-set.md`'s baseline condition (router files and `feature-index.yaml` removed) and the answer requires searching the raw tree unassisted — the comparison [`evaluation/`](evaluation/CLAUDE.md) is set up to measure (see [Evaluation](#evaluation)).
+Five file reads, no guessing what "Draft" means, no duplicated definitions. Without the routers, `reference/` and `feature-index.yaml`, an agent has to search the raw tree. [`evaluation/`](evaluation/CLAUDE.md) measures the difference (see [Evaluation](#evaluation)).
 
 ### Why does HYP-EXTRACT-001 exist?
 
@@ -123,8 +123,8 @@ Five file reads, no guessing what "Draft" means, no duplicated definitions. Run 
 `evaluation/` defines a small, reproducible benchmark for whether this structure helps an agent, rather than asserting that it does:
 
 - [`task-set.md`](evaluation/task-set.md) — seven tasks, each with a verifiable expected answer and source file (e.g. "find the current ESR target" → `reference/metrics.md`, `> 92%`).
-- [`protocol.md`](evaluation/protocol.md) — run each task twice, once against the repo as-is and once with router files and `feature-index.yaml` removed; record task accuracy, wrong-source rate, files opened, tokens consumed and citation accuracy.
-- [`results/`](evaluation/results/) — **no run has been recorded.** This is a real gap, called out again under [Limitations](#limitations), not papered over with invented numbers.
+- [`protocol.md`](evaluation/protocol.md) — each task runs three times against the repo as-is and three times against a traditional copy: the same documents without routers, indexes, `reference/` or agent-era files. An LLM judge grades accuracy and citations; the runner records files opened, tokens and time. `scripts/evaluation/evaluate.py` runs it end to end.
+- [`results/2026-12-08-run.md`](evaluation/results/2026-12-08-run.md) — first run (Sonnet 5.5 agent, Opus 5.5 judge, 42 runs): accuracy 95% vs. 90%; complete feature-artifact lists in 3 of 3 runs with `feature-index.yaml` vs. 0 of 3 without; 28% fewer tokens on lookup tasks.
 
 ## Observability
 

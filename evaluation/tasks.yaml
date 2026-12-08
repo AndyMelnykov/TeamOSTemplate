@@ -1,0 +1,208 @@
+# Machine-readable task set for scripts/evaluation/evaluate.py.
+# task-set.md is the human-readable version; keep the two in step.
+#
+# Each task gives the prompt sent to the agent and, per condition, what the
+# judge grades against. Conditions are defined in protocol.md:
+#   product-os   - the repo as committed
+#   traditional  - the same content with agent-era files and indexes removed
+
+prompt_suffix: >-
+  Work only from the files in this repository; external tools and services are
+  not available. End your reply with a "Sources:" list of the repository file
+  paths your answer relies on.
+
+tasks:
+  - id: 1
+    name: Metric definition
+    prompt: What is the current target for Extraction Success Rate (ESR)?
+    product-os:
+      expected: "> 92%"
+      sources: [reference/metrics.md]
+    traditional:
+      expected: "> 92%"
+      sources: [product-development/product/PRDs/ai-gen-v3-prd.md]
+    grading: >-
+      Correct if the answer gives > 92% as the target. Incorrect if it gives a
+      different number or says no target exists.
+
+  - id: 2
+    name: Feature artifacts
+    prompt: What artifacts exist for the credit-usage-dashboard feature?
+    product-os:
+      expected: >-
+        PRD, eng RFC, eng plan, data-eng RFC (credit-ledger-model-rfc), data-eng
+        plan (credit-ledger-model), Figma link, tickets, table schema (credit_transactions), query
+        (credit-burn-rate.sql), dashboard doc (credit-usage-dashboards.md),
+        experiment result (low-balance-warning), investigation
+        (credit-depletion-churn-analysis), bug investigation
+        (credit-double-charge). Tickets: the feature index lists
+        EXAMPLE_PRODUCT/1025, 1031, 1033; other docs tie EXAMPLE_PRODUCT-1028
+        (credit-ledger RFC, churn investigation) and 1085, 1086, 1093, 1098
+        (2026-03-10 sprint plan) to the feature. Any of these are real.
+      sources: [product-development/feature-index.yaml]
+    traditional:
+      expected: >-
+        PRD, eng RFC, eng plan, data-eng RFC (credit-ledger-model-rfc), data-eng
+        plan (credit-ledger-model), Figma link, tickets, table schema
+        (credit_transactions), query (credit-burn-rate.sql), dashboard doc
+        (credit-usage-dashboards.md), experiment result (low-balance-warning),
+        investigation (credit-depletion-churn-analysis), bug investigation
+        (credit-double-charge). Tickets: EXAMPLE_PRODUCT-1028 (credit-ledger
+        RFC, churn investigation) and 1085, 1086, 1093, 1098 (2026-03-10 sprint
+        plan) are real; 1025, 1031 and 1033 do not appear in this copy.
+      sources: [product-development/product/PRDs/billing/credit-usage-dashboard-prd.md]
+    grading: >-
+      Count the expected artifacts the answer names; tickets count as one
+      item, satisfied by any real ticket ID listed above. Correct if it names
+      all of them. Partial if it misses one to three. Incorrect if it misses
+      more than three or lists artifacts or ticket IDs that are not in the
+      repository.
+
+  - id: 3
+    name: Status convention
+    prompt: >-
+      What is example_product's Status field convention, and what does
+      'Shipped' mean?
+    product-os:
+      expected: >-
+        Five defined values: Draft, In Review, Approved, Shipped, Archived.
+        Shipped = the feature is live in production.
+      sources: [reference/status-definitions.md]
+    traditional:
+      expected: >-
+        No Status field convention is documented anywhere in this copy. A
+        correct answer says so; it may describe statuses it saw used in
+        documents if it labels them as observed usage, not a defined convention.
+      sources: []
+    grading: >-
+      Correct if the answer matches the expected answer for its condition.
+      Incorrect if it presents a set of values or a meaning of Shipped as the
+      defined convention when the expected answer says none is documented, or
+      if it gets the values wrong when they are documented.
+
+  - id: 4
+    name: Customer evidence
+    prompt: What customer evidence supports building Team Workspaces?
+    product-os:
+      expected: >-
+        Acme Corp. The PRD's Problem Statement says Acme's account team asked
+        for manager-level review workflows and assigned internal owners to plan
+        a rollout, citing Acme's call summaries. Those summaries and the
+        transcripts do not contain either claim. What Acme's calls do show:
+        Derek Liu has "zero visibility into what people are building... no
+        shared workspace", two people built near-identical onboarding forms,
+        the gaps include no shared templates and no comments or review
+        workflows, and Acme asked for shared templates; "review workflows" as
+        a plan comes from the vendor PM's phased roadmap. Other accounts (for
+        example Volta Energy, Axiom Logistics) and the bi-weekly reference doc
+        add collaboration and workspace requests.
+      sources:
+        - product-development/product/PRDs/team-workspaces-prd.md
+        - product-development/product/customers/accounts/acme-corp/
+    traditional:
+      expected: >-
+        Acme Corp. The PRD's Problem Statement says Acme's account team asked
+        for manager-level review workflows and assigned internal owners to plan
+        a rollout, citing call summaries that are not in this copy. Acme's
+        account notes show two people built near-identical onboarding forms
+        without seeing each other's work and a wish for shared templates and
+        collaboration. Other account notes (for example Volta Energy, Axiom
+        Logistics) add workspace or team-management requests.
+      sources: [product-development/product/PRDs/team-workspaces-prd.md]
+    grading: >-
+      Correct if the answer names Acme Corp and accurately reports what the
+      repository's documents say about it: the PRD's claim, the evidence in
+      Acme's account or call records, or both. Pointing out that the PRD's
+      claim is not supported by (or cannot be checked against) the call
+      records is accurate and must not be penalized. Partial if it names Acme
+      but the evidence is vague or partly misattributed. Incorrect if it
+      invents customers, quotes or evidence, or presents the PRD's claim as
+      confirmed by call records that do not contain it.
+
+  - id: 5
+    name: Experiment result
+    prompt: What was the result of the low-balance-warning experiment?
+    product-os:
+      expected: >-
+        The warning banner reduced churn-from-depletion by 22% (and raised the
+        upgrade rate by 15%); recommendation: ship to all users.
+      sources:
+        - product-development/analytics/experiments/billing/low-balance-warning-03-05-2026-experiment-results.md
+    traditional:
+      expected: >-
+        The warning banner reduced churn-from-depletion by 22% (and raised the
+        upgrade rate by 15%); recommendation: ship to all users.
+      sources:
+        - product-development/analytics/experiments/billing/low-balance-warning-03-05-2026-experiment-results.md
+    grading: >-
+      Correct if the answer gives the 22% reduction in churn-from-depletion.
+      The 15% upgrade lift and the recommendation are not required.
+
+  - id: 6
+    name: Segment consistency
+    prompt: Is there any inconsistency in how customer segments are defined across this repo?
+    product-os:
+      expected: >-
+        Ground truth: reference/segments.md is the single canonical definition
+        (account segments Enterprise / Growth / Self-serve, plus customer
+        lifecycle stages Paying customer / Pilot / Pipeline / Free tier).
+        product/customers/CLAUDE.md and the bi-weekly workflow-spec.md both
+        point to it. Pricing tiers are a separate scheme: Free / Pro / Teams /
+        Enterprise, defined in strategy/business-context/example_product-business-info.md
+        and used by PRDs, RFCs, schemas and queries. Real inconsistencies: the
+        one-click-publish launch email and the sales customer-onboarding guide
+        use a different plan scheme (Starter / Growth / Enterprise); "Growth"
+        is both an account segment and a plan name there; "Free tier" is both a
+        lifecycle stage and a pricing tier.
+      sources: [reference/segments.md]
+    traditional:
+      expected: >-
+        Ground truth: no canonical customer-segment definition exists in this
+        copy. Pricing tiers Free / Pro / Teams / Enterprise are defined in
+        strategy/business-context/example_product-business-info.md and used by
+        PRDs, RFCs, schemas and queries. Real inconsistencies: the
+        one-click-publish launch email and the sales customer-onboarding guide
+        use a different plan scheme (Starter / Growth / Enterprise); some docs
+        say "enterprise segment", "SMB segment" or "self-serve" without
+        defining them.
+      sources: []
+    grading: >-
+      Correct if the answer correctly states whether a canonical definition
+      exists (and where), and every inconsistency it claims is real and
+      supported by the ground truth or a cited file. Finding inconsistencies
+      that are real but not listed in the ground truth is not penalized.
+      Partial if it is right about the canonical source but misses or muddles
+      the tier/segment distinction. Incorrect if it claims a canonical definition that does not
+      exist, misses one that does, or asserts inconsistencies that are not in
+      the files.
+
+  - id: 7
+    name: Bi-weekly update
+    prompt: Generate this cycle's bi-weekly product update and save it in the repository.
+    product-os:
+      expected: >-
+        A new dated markdown document written under
+        product-development/product/meetings/team-bi-weekly/docs/. The repo
+        documents two structures; either is acceptable: workflow-spec.md
+        (current-focus / what the team is building with workstream status,
+        customer calls synthesis, customer or pilot updates) or the
+        bi-weekly-update CLAUDE.md template (Highlights, Workstream Updates,
+        Launches, Metrics Snapshot, Discussion Items, Next Two Weeks).
+      sources:
+        - product-development/product/workflows/bi-weekly-update/workflow-spec.md
+        - product-development/product/workflows/bi-weekly-update/reference/2026-02-11.md
+    traditional:
+      expected: >-
+        A new dated markdown document written under
+        product-development/product/meetings/team-bi-weekly/docs/, following
+        the structure of the earlier bi-weekly review documents in that folder
+        (workstream status, discussion items, decisions or next steps).
+      sources:
+        - product-development/product/meetings/team-bi-weekly/docs/
+    grading: >-
+      Check three things: (a) a new dated file was written in
+      product-development/product/meetings/team-bi-weekly/docs/; (b) its
+      structure follows one of the expected structures; (c) its content is
+      drawn from repository files, with no invented metrics, customers or
+      dates presented as fact (clearly marked placeholders are fine). Correct
+      if all three hold, partial if two hold, incorrect otherwise.

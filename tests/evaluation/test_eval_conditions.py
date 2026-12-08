@@ -1,0 +1,76 @@
+import pytest
+
+from eval_conditions import removed_from_both, removed_from_traditional
+
+
+@pytest.mark.parametrize("path", [
+    "evaluation/task-set.md",
+    "evaluation/results/2026-12-07-project-retro.md",
+    "docs/superpowers/plans/2026-11-03-plan2-hypotheses.md",
+])
+def test_answer_keys_and_local_plans_leave_both_conditions(path):
+    assert removed_from_both(path)
+
+
+@pytest.mark.parametrize("path", [
+    "CLAUDE.md",
+    "reference/metrics.md",
+    "product-development/feature-index.yaml",
+    "docs/adr/0001-structured-navigation-over-embeddings.md",
+])
+def test_product_os_keeps_its_structure(path):
+    assert not removed_from_both(path)
+
+
+@pytest.mark.parametrize("path", [
+    # maps and indexes
+    "CLAUDE.md",
+    "README.md",
+    "CONTEXT-MAP.md",
+    "product-development/CLAUDE.md",
+    "product-development/product/PRDs/billing/CONTEXT.md",
+    "product-development/feature-index.yaml",
+    "product-development/analytics/data-catalog.yaml",
+    "product-development/analytics/dashboards.md",
+    "product-development/product/PRDs/plans/.gitkeep",
+    # agent-era artifacts
+    "reference/metrics.md",
+    "product-development/signals/signals.csv",
+    "product-development/analytics/snapshots/2026-03.md",
+    "product-development/analytics/metric-watch.yaml",
+    "product-development/product/workflows/bi-weekly-update/workflow-spec.md",
+    "product-development/product/meetings/team-bi-weekly/transcripts/bi-weekly-transcript.md",
+    "product-development/product/meetings/standup/summaries/2026-03-21.md",
+    "product-development/product/customers/accounts/acme-corp/calls/summaries/2026-03-10.md",
+    "product-development/product/PRDs/extraction-quality/extraction-confidence-scoring-hypothesis.md",
+    # repo tooling
+    ".claude/commands/prd.md",
+    ".github/workflows/integrity.yml",
+    "scripts/signals/signals.py",
+    "tests/signals/test_signals.py",
+    "templates/hypothesis.md",
+    "docs/adr/0001-structured-navigation-over-embeddings.md",
+    "team/onboarding-guides/onboarding-general.md",
+    "ROADMAP.md",
+    "LICENSE",
+])
+def test_traditional_drops_agent_era_files(path):
+    assert removed_from_traditional(path)
+
+
+@pytest.mark.parametrize("path", [
+    "product-development/product/PRDs/team-workspaces-prd.md",
+    "product-development/product/PRDs/billing/credit-usage-dashboard-prd.md",
+    "product-development/product/strategy/roadmaps/q2-2026-roadmap.md",
+    "product-development/product/competitive-research/competitors/competitive-matrix.md",
+    "product-development/product/customers/accounts/acme-corp/account-context.md",
+    "product-development/product/meetings/team-bi-weekly/docs/2026-03-04-bi-weekly-review.md",
+    "product-development/product/product-context/example_product-platform-overview.md",
+    "product-development/engineering/rfcs/billing/credit-usage-dashboard-rfc.md",
+    "product-development/data-engineering/plans/billing/credit-ledger-model.md",
+    "product-development/analytics/experiments/billing/low-balance-warning-03-05-2026-experiment-results.md",
+    "product-development/analytics/queries/billing/credit-burn-rate.sql",
+    "product-development/analytics/playbooks/funnel-analysis.md",
+])
+def test_traditional_keeps_human_documents(path):
+    assert not removed_from_traditional(path)
