@@ -1,0 +1,18 @@
+# Graphify scope: the content an agent answers product questions from.
+# Answer keys and agent-process files stay out, so the graph can't leak them
+# into the eval's graphify arm (see docs/agents/graphify.md).
+evaluation/
+docs/superpowers/
+.superpowers/
+.claude/
+.github/
+tests/
+scripts/
+PAPERCUTS.md
+SKILL-GAPS.md
+graphify-out/
+# Graphify's own integration files: present only in the graphify arm, so the
+# graph stays built from exactly the product-os content.
+.mcp.json
+.mcp.eval.json
+docs/agents/graphify.md
