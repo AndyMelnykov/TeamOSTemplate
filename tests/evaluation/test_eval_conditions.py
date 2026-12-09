@@ -1,6 +1,15 @@
 import pytest
 
-from eval_conditions import removed_from_both, removed_from_traditional
+from eval_conditions import (
+    CONDITIONS,
+    GRAPHIFY_PATHS,
+    REMOVERS,
+    is_graphify_file,
+    removed_from_both,
+    removed_from_graphify,
+    removed_from_product_os,
+    removed_from_traditional,
+)
 
 
 @pytest.mark.parametrize("path", [
@@ -74,3 +83,60 @@ def test_traditional_drops_agent_era_files(path):
 ])
 def test_traditional_keeps_human_documents(path):
     assert not removed_from_traditional(path)
+
+
+GRAPHIFY = [
+    "graphify-out/graph.json",
+    "graphify-out/GRAPH_REPORT.md",
+    "graphify-out/.graphify_labels.json",
+    ".graphifyignore",
+    ".mcp.json",
+    ".claude/settings.json",
+    ".claude/CLAUDE.md",
+    ".claude/skills/graphify/SKILL.md",
+    ".claude/skills/graphify/references/query.md",
+    "docs/agents/graphify.md",
+]
+
+
+@pytest.mark.parametrize("path", GRAPHIFY)
+def test_graphify_files_leave_product_os_and_traditional(path):
+    assert is_graphify_file(path)
+    assert removed_from_product_os(path) and removed_from_traditional(path)
+
+
+@pytest.mark.parametrize("path", GRAPHIFY + ["CLAUDE.md", "reference/metrics.md"])
+def test_graphify_keeps_product_os_plus_graph(path):
+    assert not removed_from_graphify(path)
+
+
+@pytest.mark.parametrize("path", ["evaluation/tasks.yaml", "docs/superpowers/specs/x.md"])
+def test_answer_keys_leave_graphify(path):
+    assert removed_from_graphify(path)
+
+
+def test_product_os_keeps_other_claude_config():
+    assert not removed_from_product_os(".claude/commands/prd.md")
+    assert not removed_from_product_os("docs/agents/capabilities.md")
+    assert not removed_from_product_os("CLAUDE.md")
+
+
+@pytest.mark.parametrize("path", [
+    ".claude/commands/prd.md",
+    ".claude/skills/graphifyish/SKILL.md",
+    "docs/agents/graphify.md.bak",
+    "graphify-outside/x.md",
+])
+def test_is_graphify_file_does_not_overmatch(path):
+    assert not is_graphify_file(path)
+
+
+def test_graphify_paths_folder_entries_end_in_slash():
+    assert ".mcp.json" in GRAPHIFY_PATHS
+    assert "graphify-out/" in GRAPHIFY_PATHS
+    assert ".claude/skills/graphify/" in GRAPHIFY_PATHS
+
+
+def test_conditions_order():
+    assert CONDITIONS == ("product-os", "graphify", "traditional")
+    assert set(REMOVERS) == set(CONDITIONS)
