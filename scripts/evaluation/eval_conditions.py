@@ -1,7 +1,9 @@
-"""Build the two repo copies that evaluation/protocol.md compares.
+"""Build the three repo copies that evaluation/protocol.md compares.
 
-product-os   - the repo at a git ref, minus the answer keys (evaluation/) and
-               local-only plans.
+product-os   - the repo at a git ref, minus the answer keys (evaluation/),
+               local-only plans and every Graphify file.
+graphify     - product-os plus the Graphify files: the knowledge graph, its MCP
+               config, project hook and how-to doc (GRAPHIFY_PATHS).
 traditional  - the same content as a team kept it before agents: requirements,
                designs, engineering and analytics docs, account notes and
                meeting docs. Routers, indexes, reference/, signals, workflow
@@ -17,11 +19,24 @@ import io
 import shutil
 import subprocess
 import tarfile
+from typing import Callable
 from pathlib import Path, PurePosixPath
 
-CONDITIONS = ("product-os", "traditional")
+CONDITIONS = ("product-os", "graphify", "traditional")
 
 BOTH_REMOVED_PREFIXES = ("evaluation/", "docs/superpowers/", ".superpowers/")
+
+# Files that exist only for the graphify arm (docs/agents/graphify.md, "For the
+# eval harness"). Entries ending in "/" are folders.
+GRAPHIFY_PATHS = (
+    ".graphifyignore",
+    ".mcp.json",
+    ".claude/settings.json",
+    ".claude/CLAUDE.md",
+    ".claude/skills/graphify/",
+    "graphify-out/",
+    "docs/agents/graphify.md",
+)
 
 ROUTER_NAMES = {"CLAUDE.md", "AGENTS.md", "README.md", "CONTEXT.md", "CONTEXT-MAP.md", ".gitkeep"}
 
@@ -45,8 +60,20 @@ def removed_from_both(path: str) -> bool:
     return path.startswith(BOTH_REMOVED_PREFIXES)
 
 
+def is_graphify_file(path: str) -> bool:
+    return any(path.startswith(g) if g.endswith("/") else path == g for g in GRAPHIFY_PATHS)
+
+
+def removed_from_product_os(path: str) -> bool:
+    return removed_from_both(path) or is_graphify_file(path)
+
+
+def removed_from_graphify(path: str) -> bool:
+    return removed_from_both(path)
+
+
 def removed_from_traditional(path: str) -> bool:
-    if removed_from_both(path):
+    if removed_from_product_os(path):
         return True
     p = PurePosixPath(path)
     if p.name in ROUTER_NAMES:
@@ -55,6 +82,13 @@ def removed_from_traditional(path: str) -> bool:
         return True
     inner = PurePosixPath(*p.parts[1:]).as_posix()
     return any(fnmatch.fnmatch(inner, pattern) for pattern in TRADITIONAL_REMOVED)
+
+
+REMOVERS: dict[str, Callable[[str], bool]] = {
+    "product-os": removed_from_product_os,
+    "graphify": removed_from_graphify,
+    "traditional": removed_from_traditional,
+}
 
 
 def _extract(repo_root: Path, ref: str, dest: Path, keep) -> list[str]:
@@ -73,13 +107,13 @@ def _extract(repo_root: Path, ref: str, dest: Path, keep) -> list[str]:
 
 
 def build(repo_root: Path, out_dir: Path, ref: str = "HEAD") -> dict[str, list[str]]:
-    """Write out_dir/<condition>/ for both conditions; return the files in each."""
+    """Write out_dir/<condition>/ for every condition; return the files in each."""
     manifests = {}
     for condition in CONDITIONS:
         dest = out_dir / condition
         if dest.exists():
             shutil.rmtree(dest)
         dest.mkdir(parents=True)
-        remove = removed_from_both if condition == "product-os" else removed_from_traditional
+        remove = REMOVERS[condition]
         manifests[condition] = _extract(repo_root, ref, dest, lambda name: not remove(name))
     return manifests
