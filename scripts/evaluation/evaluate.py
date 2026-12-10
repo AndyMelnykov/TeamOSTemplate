@@ -341,10 +341,15 @@ def _median(values):
     return statistics.median(values) if values else 0
 
 
+DISPLAY = {"product-os": "Product OS", "graphify": "Graphify", "traditional": "Traditional"}
+SHORT = {"product-os": "PO", "graphify": "Graphify", "traditional": "Trad."}
+
+
 def summarize(rows: list[dict]) -> str:
+    """One column per condition present in `rows`, in CONDITIONS order (old two-condition work dirs report two)."""
     judged = [r for r in rows if r["accuracy"]]
-    by = {c: [r for r in judged if r["condition"] == c] for c in CONDITIONS}
-    po, tr = by["product-os"], by["traditional"]
+    present = [c for c in CONDITIONS if any(r["condition"] == c for r in judged)]
+    by = {c: [r for r in judged if r["condition"] == c] for c in present}
 
     def agg(rs):
         return {
@@ -355,45 +360,55 @@ def summarize(rows: list[dict]) -> str:
             "Citation accuracy": _pct([r["cites_expected_source"] for r in rs]),
             "Files opened (median)": f"{_median([len(r['files_read']) for r in rs]):g}",
             "Search calls, Grep + Glob (median)": f"{_median([_searches(r) for r in rs]):g}",
+            "Graph calls (median)": f"{_median([r.get('graph_calls', 0) for r in rs]):g}",
+            "Denied tool calls (total)": str(sum(r.get("denied_calls", 0) for r in rs)),
             "Context tokens (median)": f"{_median([r['context_tokens'] for r in rs]):,.0f}",
             "Time to answer, s (median)": f"{_median([r['wall_ms'] for r in rs]) / 1000:.0f}",
             "Agent cost, USD (total)": f"{sum(r['cost_usd'] for r in rs):.2f}",
         }
 
-    a, b = agg(po), agg(tr)
-    lines = ["| Metric | Product OS | Traditional |", "|---|---|---|"]
-    lines += [f"| {k} | {a[k]} | {b[k]} |" for k in a]
-    lines += ["", "| Task | Product OS accuracy | Traditional accuracy | Files opened (PO / Trad., median) "
-              "| Context tokens (PO / Trad., median) | Time, s (PO / Trad., median) |",
-              "|---|---|---|---|---|---|"]
+    def table_row(cells):
+        return "| " + " | ".join(cells) + " |"
+
+    def rule(n):
+        return "|" + "---|" * n
+
+    aggs = [agg(by[c]) for c in present]
+    lines = [table_row(["Metric", *(DISPLAY[c] for c in present)]), rule(len(present) + 1)]
+    lines += [table_row([k, *(a[k] for a in aggs)]) for k in aggs[0]] if aggs else []
+
+    def acc(rs):
+        return " ".join({"correct": "✓", "partial": "½", "incorrect": "✗"}[r["accuracy"]]
+                        for r in sorted(rs, key=lambda r: r["rep"]))
+
+    short = " / ".join(SHORT[c] for c in present)
+    lines += ["", table_row(["Task", *(f"{DISPLAY[c]} accuracy" for c in present),
+                             f"Files opened ({short}, median)", f"Context tokens ({short}, median)",
+                             f"Time, s ({short}, median)"]),
+              rule(len(present) + 4)]
     for task in sorted({r["task"] for r in judged}):
-        p = [r for r in po if r["task"] == task]
-        t = [r for r in tr if r["task"] == task]
-
-        def acc(rs):
-            return " ".join({"correct": "✓", "partial": "½", "incorrect": "✗"}[r["accuracy"]]
-                            for r in sorted(rs, key=lambda r: r["rep"]))
-
-        lines.append(
-            f"| {task} | {acc(p)} | {acc(t)} "
-            f"| {_median([len(r['files_read']) for r in p]):g} / {_median([len(r['files_read']) for r in t]):g} "
-            f"| {_median([r['context_tokens'] for r in p]):,.0f} / {_median([r['context_tokens'] for r in t]):,.0f} "
-            f"| {_median([r['wall_ms'] for r in p]) / 1000:.0f} / {_median([r['wall_ms'] for r in t]) / 1000:.0f} |")
+        per = [[r for r in by[c] if r["task"] == task] for c in present]
+        lines.append(table_row([
+            str(task), *(acc(rs) for rs in per),
+            " / ".join(f"{_median([len(r['files_read']) for r in rs]):g}" for rs in per),
+            " / ".join(f"{_median([r['context_tokens'] for r in rs]):,.0f}" for rs in per),
+            " / ".join(f"{_median([r['wall_ms'] for r in rs]) / 1000:.0f}" for rs in per)]))
     regraded = [r for r in judged if r["accuracy_v1"]]
     if regraded:
+        def change(rs):
+            return " ".join(f"{r['accuracy_v1']}->{r['accuracy']}" for r in sorted(rs, key=lambda r: r["rep"]))
+
         lines += ["", "Re-graded after a rubric correction (original -> final):", "",
-                  "| Task | Product OS | Traditional |", "|---|---|---|"]
+                  table_row(["Task", *(DISPLAY[c] for c in present)]), rule(len(present) + 1)]
         for task in sorted({r["task"] for r in regraded}):
-            def change(rs):
-                rs = sorted(rs, key=lambda r: r["rep"])
-                return " ".join(f"{r['accuracy_v1']}->{r['accuracy']}" for r in rs)
-            lines.append(f"| {task} | {change([r for r in regraded if r['task'] == task and r['condition'] == 'product-os'])} "
-                         f"| {change([r for r in regraded if r['task'] == task and r['condition'] == 'traditional'])} |")
+            lines.append(table_row([str(task), *(change([r for r in regraded if r["task"] == task
+                                                         and r["condition"] == c]) for c in present)]))
         lines.append("")
         for label, key in (("original", "accuracy_v1"), ("final", "accuracy")):
             def score(rs):
                 return _pct([ACCURACY_SCORE[r[key] or r["accuracy"]] for r in rs])
-            lines.append(f"- Accuracy with {label} grades: Product OS {score(po)}, traditional {score(tr)}")
+            lines.append(f"- Accuracy with {label} grades: "
+                         + ", ".join(f"{DISPLAY[c]} {score(by[c])}" for c in present))
     unjudged = [r["run_id"] for r in rows if not r["accuracy"]]
     if unjudged:
         lines += ["", f"Not judged ({len(unjudged)}): {', '.join(unjudged)}"]
@@ -404,13 +419,16 @@ def cmd_report(args):
     rows = collect(args.out)
     args.dest.mkdir(parents=True, exist_ok=True)
     fields = ["run_id", "condition", "task", "rep", "model", "accuracy", "cites_expected_source",
-              "accuracy_v1", "wrong_source", "files_opened", "search_calls", "context_tokens", "output_tokens", "wall_s", "cost_usd",
+              "accuracy_v1", "wrong_source", "files_opened", "search_calls", "graph_calls", "denied_calls",
+              "context_tokens", "output_tokens", "wall_s", "cost_usd",
               "judge_cost_usd", "error"]
     with open(args.dest / "runs.csv", "w", newline="", encoding="utf-8") as f:
         writer = csv.DictWriter(f, fields, extrasaction="ignore")
         writer.writeheader()
         for r in rows:
-            writer.writerow({**r, "files_opened": len(r["files_read"]), "search_calls": _searches(r), "wall_s": round(r["wall_ms"] / 1000, 1)})
+            writer.writerow({**r, "files_opened": len(r["files_read"]), "search_calls": _searches(r),
+                             "graph_calls": r.get("graph_calls", 0), "denied_calls": r.get("denied_calls", 0),
+                             "wall_s": round(r["wall_ms"] / 1000, 1)})
     with open(args.dest / "answers.jsonl", "w", encoding="utf-8") as f:
         for r in rows:
             f.write(json.dumps({k: r.get(k) for k in ("run_id", "accuracy", "accuracy_v1", "rationale", "answer", "cited",
