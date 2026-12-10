@@ -85,3 +85,51 @@ def test_missing_citations_accepts_exact_suffix_and_folder_matches():
     cited = ["reference/metrics.md", "PRDs/team-workspaces-prd.md",
              "product-development/product/customers/accounts/acme-corp/", "reference/segments.md"]
     assert missing_citations(cited, manifest) == ["reference/segments.md"]
+
+
+def tool_result(text, is_error=True):
+    return event(type="user", message={"content": [
+        {"type": "tool_result", "tool_use_id": "t1", "is_error": is_error, "content": text}]})
+
+
+def test_counts_graph_calls_from_mcp_tools_and_graphify_bash():
+    lines = [
+        tool("mcp__graphify__query_graph", question="x"),
+        tool("mcp__graphify__get_node", id="y"),
+        tool("Bash", command='graphify query "what is esr"'),
+        tool("Bash", command="  graphify explain esr"),
+        tool("Bash", command="ls"),
+        tool("Grep", pattern="ESR"),
+        result(),
+    ]
+    run = parse_stream(lines, ROOT)
+    assert run.graph_calls == 4
+    assert run.tool_calls["Bash"] == 3
+
+
+def test_no_graph_calls_by_default():
+    assert parse_stream([tool("Read", file_path=ROOT + r"\a.md"), result()], ROOT).graph_calls == 0
+
+
+def test_counts_denied_tool_calls():
+    lines = [
+        tool("Bash", command="ls"),
+        tool_result("Claude requested permissions to use Bash, but you haven't granted it yet."),
+        tool("Read", file_path=ROOT + r"\a.md"),
+        tool_result("file contents", is_error=False),
+        tool("Bash", command="cat x"),
+        tool_result("Permission to use Bash with command cat x has been denied."),
+        result(),
+    ]
+    assert parse_stream(lines, ROOT).denied_calls == 2
+
+
+def test_ordinary_tool_errors_are_not_denials():
+    lines = [tool("Read", file_path=ROOT + r"\nope.md"),
+             tool_result("File does not exist."), result()]
+    assert parse_stream(lines, ROOT).denied_calls == 0
+
+
+def test_denied_calls_falls_back_to_result_permission_denials():
+    denials = [{"tool_name": "Bash", "tool_use_id": "t1", "tool_input": {"command": "ls"}}]
+    assert parse_stream([result(permission_denials=denials)], ROOT).denied_calls == 1

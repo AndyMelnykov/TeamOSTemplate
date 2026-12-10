@@ -27,11 +27,16 @@ import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from eval_conditions import CONDITIONS, build  # noqa: E402
+from eval_graph import GRAPH_TOOLS, leaked, node_sources, stale  # noqa: E402
 from eval_transcript import cited_paths, missing_citations, parse_stream  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[2]
 TASKS_FILE = REPO / "evaluation" / "tasks.yaml"
 AGENT_TOOLS = "Read,Glob,Grep,Write"
+# The agent's eval-only MCP config (absolute paths). It is not part of the copy, so it is not a "written" file.
+EVAL_MCP_CONFIG = ".mcp.eval.json"
+# The judge grades these conditions against another condition's expected answer and sources.
+EXPECTATIONS = {"graphify": "product-os"}
 ISOLATION = ["--setting-sources", "project", "--strict-mcp-config", "--no-session-persistence"]
 ACCURACY_SCORE = {"correct": 1.0, "partial": 0.5, "incorrect": 0.0}
 
@@ -61,6 +66,43 @@ def find_claude() -> str:
     return found
 
 
+def expectation(task: dict, condition: str) -> dict:
+    return task[EXPECTATIONS.get(condition, condition)]
+
+
+def _absolute_graph_arg(arg: str, copy_dir: Path) -> str:
+    if not arg.endswith(".json") or Path(arg).is_absolute():
+        return arg
+    graph = copy_dir / arg
+    if not graph.exists():  # fail here, not as a silent fall-back to Grep in every run
+        raise FileNotFoundError(f"graphify MCP config points at {arg}, which is not in {copy_dir}")
+    return str(graph)
+
+
+def agent_args(condition: str, copy_dir: Path) -> list[str]:
+    """The `--tools` / `--allowedTools` (and `--mcp-config`) part of the agent command.
+
+    Only the graphify arm gets the graph's MCP tools. It also gets Bash, limited to
+    `graphify ...` commands, because the project hook steers the agent to the CLI;
+    any other Bash call is denied and counted in `denied_calls`.
+    """
+    if condition != "graphify":
+        return ["--tools", AGENT_TOOLS, "--allowedTools", AGENT_TOOLS]
+    config = json.loads((copy_dir / ".mcp.json").read_text(encoding="utf-8"))
+    for server in config["mcpServers"].values():
+        # The server's working folder is not the copy, and `python` may not be the
+        # interpreter that has graphify installed: pin both.
+        if server.get("command") == "python":
+            server["command"] = sys.executable
+        server["args"] = [_absolute_graph_arg(a, copy_dir) for a in server.get("args", [])]
+    eval_config = copy_dir / EVAL_MCP_CONFIG
+    eval_config.write_text(json.dumps(config, indent=1), encoding="utf-8")
+    graph = ",".join(GRAPH_TOOLS)
+    return ["--tools", f"{AGENT_TOOLS},Bash,{graph}",
+            "--allowedTools", f"{AGENT_TOOLS},Bash(graphify:*),{graph}",
+            "--mcp-config", str(eval_config)]
+
+
 def load_tasks() -> dict:
     return yaml.safe_load(TASKS_FILE.read_text(encoding="utf-8"))
 
@@ -87,6 +129,8 @@ def _written_files(work: Path, source: Path, manifest: set[str]) -> list[str]:
         if not path.is_file():
             continue
         rel = path.relative_to(work).as_posix()
+        if rel == EVAL_MCP_CONFIG:
+            continue
         if rel not in manifest or path.read_bytes() != (source / rel).read_bytes():
             written.append(rel)
     return sorted(written)
@@ -110,7 +154,7 @@ def run_one(job, args, tasks, manifests, claude):
 
     prompt = f"{task['prompt'].strip()}\n\n{tasks['prompt_suffix'].strip()}"
     cmd = [claude, "-p", prompt, "--model", args.model, "--effort", args.effort,
-           "--tools", AGENT_TOOLS, "--allowedTools", AGENT_TOOLS, "--permission-mode", "acceptEdits",
+           *agent_args(condition, work), "--permission-mode", "acceptEdits",
            "--output-format", "stream-json", "--verbose", *ISOLATION]
     stream_path = run_dir / "stream.jsonl"
     started = time.monotonic()
@@ -141,8 +185,24 @@ def run_one(job, args, tasks, manifests, claude):
     return run_id, metrics["error"] or "ok"
 
 
+def preflight(out: Path, manifests: dict[str, set[str]]) -> None:
+    """Refuse to run if the graph holds answer keys; warn if it points at files the copy lacks."""
+    graph = out / "conditions" / "graphify" / "graphify-out" / "graph.json"
+    if not graph.exists():
+        return
+    sources = node_sources(graph)
+    bad = leaked(sources)
+    if bad:
+        sys.exit(f"graph.json has {len(bad)} node source(s) from answer-key folders; fix .graphifyignore "
+                 f"and rebuild the graph:\n  " + "\n  ".join(bad[:20]))
+    missing = stale(sources, manifests["graphify"])
+    print(f"graph pre-flight: 0 leaked sources; {len(missing)} of {len(sources)} sources missing from the copy"
+          + (f" (e.g. {', '.join(missing[:3])})" if missing else ""), flush=True)
+
+
 def cmd_run(args):
     tasks, manifests, claude = load_tasks(), load_manifests(args.out), args.claude or find_claude()
+    preflight(args.out, manifests)
     selected = [t for t in tasks["tasks"] if not args.tasks or t["id"] in args.tasks]
     # Interleave conditions so drift over the session affects both equally.
     jobs = [(c, t, r) for r in range(1, args.reps + 1) for t in selected for c in CONDITIONS]
@@ -155,7 +215,7 @@ def cmd_run(args):
 # ---------------------------------------------------------------- judge
 
 def judge_prompt(task: dict, condition: str, metrics: dict, run_dir: Path) -> str:
-    expect = task[condition]
+    expect = expectation(task, condition)
     sources = "\n".join(f"- {s}" for s in expect["sources"]) or \
         "- none: this information is not documented in the repository copy the agent worked on"
     written = ""
