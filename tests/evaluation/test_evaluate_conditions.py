@@ -1,10 +1,11 @@
 import json
+import os
 import sys
 
 import pytest
 
 from eval_graph import GRAPH_TOOLS
-from evaluate import agent_args, expectation, judge_prompt
+from evaluate import agent_args, agent_env, expectation, judge_prompt
 
 MCP = {"mcpServers": {"graphify": {"command": "python",
                                    "args": ["-m", "graphify.serve", "graphify-out/graph.json"]}}}
@@ -114,3 +115,23 @@ def test_eval_mcp_config_is_not_reported_as_an_agent_written_file(tmp_path):
     (work / ".mcp.eval.json").write_text("{}", encoding="utf-8")
     (work / "new.md").write_text("y", encoding="utf-8")
     assert _written_files(work, source, {"a.md"}) == ["new.md"]
+
+
+def test_graphify_arm_gets_graphify_cli_on_path(tmp_path, monkeypatch):
+    # The hooks and `Bash(graphify:*)` need the CLI; a --user pip install leaves it off PATH.
+    scripts = tmp_path / "Scripts"
+    scripts.mkdir()
+    (scripts / "graphify.exe").write_bytes(b"")
+    monkeypatch.setenv("PATH", "/usr/bin")
+    monkeypatch.setattr("evaluate._script_dirs", lambda: [scripts])
+    env = agent_env("graphify")
+    assert env["PATH"].split(os.pathsep)[0] == str(scripts)
+
+
+def test_control_arms_do_not_get_graphify_on_path(tmp_path, monkeypatch):
+    scripts = tmp_path / "Scripts"
+    scripts.mkdir()
+    (scripts / "graphify.exe").write_bytes(b"")
+    monkeypatch.setattr("evaluate._script_dirs", lambda: [scripts])
+    for c in ("product-os", "traditional"):
+        assert str(scripts) not in agent_env(c).get("PATH", "")
