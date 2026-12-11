@@ -103,6 +103,26 @@ def agent_args(condition: str, copy_dir: Path) -> list[str]:
             "--mcp-config", str(eval_config)]
 
 
+def _script_dirs() -> list[Path]:
+    """Where pip puts console scripts: the user scheme (`pip install --user`) and the default."""
+    import sysconfig
+    dirs = [sysconfig.get_path("scripts", scheme) for scheme in (
+        "nt_user" if os.name == "nt" else "posix_user", sysconfig.get_default_scheme())]
+    return [Path(d) for d in dirs if d]
+
+
+def agent_env(condition: str) -> dict[str, str]:
+    """The agent's environment. The graphify arm's hooks and `graphify ...` Bash calls need the
+    `graphify` CLI, which `pip install --user` leaves off PATH; control arms never get it."""
+    env = dict(os.environ)
+    if condition == "graphify":
+        for d in _script_dirs():
+            if any((d / f"graphify{ext}").exists() for ext in ("", ".exe")):
+                env["PATH"] = str(d) + os.pathsep + env.get("PATH", "")
+                break
+    return env
+
+
 def load_tasks() -> dict:
     return yaml.safe_load(TASKS_FILE.read_text(encoding="utf-8"))
 
@@ -162,7 +182,7 @@ def run_one(job, args, tasks, manifests, claude):
     with open(stream_path, "wb") as out, open(run_dir / "stderr.txt", "wb") as err:
         try:
             subprocess.run(cmd, cwd=work, stdout=out, stderr=err, stdin=subprocess.DEVNULL,
-                           timeout=args.timeout)
+                           timeout=args.timeout, env=agent_env(condition))
         except subprocess.TimeoutExpired:
             timed_out = True
     wall_ms = int((time.monotonic() - started) * 1000)
