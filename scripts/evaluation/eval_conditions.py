@@ -1,6 +1,7 @@
 """Build the three repo copies that evaluation/protocol.md compares.
 
-product-os   - the repo at a git ref, minus the answer keys (evaluation/),
+product-os   - the repo at a git ref, minus the answer keys (evaluation/), the
+               harness (scripts/evaluation/, tests/evaluation/),
                local-only plans and every Graphify file.
 graphify     - product-os plus the Graphify files: the knowledge graph, its MCP
                config, project hook and how-to doc (GRAPHIFY_PATHS).
@@ -24,7 +25,9 @@ from pathlib import Path, PurePosixPath
 
 CONDITIONS = ("product-os", "graphify", "traditional")
 
-BOTH_REMOVED_PREFIXES = ("evaluation/", "docs/superpowers/", ".superpowers/")
+# Answer keys, local-only plans, and the harness's own code (which names tasks and features).
+BOTH_REMOVED_PREFIXES = ("evaluation/", "docs/superpowers/", ".superpowers/",
+                         "scripts/evaluation/", "tests/evaluation/")
 
 # Files that exist only for the graphify arm (docs/agents/graphify.md, "For the
 # eval harness"). Entries ending in "/" are folders.
