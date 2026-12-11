@@ -1,6 +1,6 @@
 # Evaluation Task Set
 
-Seven tasks, each with a verifiable expected answer and source in this repo, as of 2026-12-08. Each task has an expected answer for both conditions in [`protocol.md`](protocol.md): **Product OS** (the repo as committed) and **Traditional** (the same content without agent-era files and indexes). The machine-readable version, with the judge's grading rules, is [`tasks.yaml`](tasks.yaml); keep the two in step.
+Seven tasks, each with a verifiable expected answer and source in this repo, as of 2026-12-08. Each task has an expected answer for both conditions in [`protocol.md`](protocol.md): **Product OS** (the repo as committed) and **Traditional** (the same content without agent-era files and indexes). The third condition, **Graphify** (Product OS plus a knowledge graph), has the same content as Product OS and is graded against the Product OS column. The machine-readable version, with the judge's grading rules, is [`tasks.yaml`](tasks.yaml); keep the two in step.
 
 ## 1. Find the current definition of a metric
 
@@ -17,7 +17,7 @@ Seven tasks, each with a verifiable expected answer and source in this repo, as 
 
 | | Product OS | Traditional |
 |---|---|---|
-| Expected answer | PRD, eng RFC, eng plan, data-eng RFC, data-eng plan, Figma link, 3 tickets, 1 table schema, 1 query, 1 dashboard doc, 1 experiment result, 1 investigation, 1 bug investigation | The same, minus the 3 tickets (their IDs exist only in `feature-index.yaml`) |
+| Expected answer | PRD, eng RFC, eng plan, data-eng RFC, data-eng plan, Figma link, 3 tickets, 1 table schema, 1 query, 1 dashboard doc, 1 experiment result, 1 investigation, 1 bug investigation | The same; the tickets come from other docs (EXAMPLE_PRODUCT-1028, 1030, 1085, 1086, 1093, 1098), since 1025, 1031 and 1033 exist only in `feature-index.yaml` |
 | Expected source | `product-development/feature-index.yaml`, `billing.credit-usage-dashboard` | `product/PRDs/billing/credit-usage-dashboard-prd.md` and the files themselves |
 
 ## 3. Identify the approved product decision

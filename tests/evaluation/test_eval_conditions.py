@@ -16,6 +16,9 @@ from eval_conditions import (
     "evaluation/task-set.md",
     "evaluation/results/2026-12-07-project-retro.md",
     "docs/superpowers/plans/2026-11-03-plan2-hypotheses.md",
+    # the harness's own code names tasks and features; agents must not find it
+    "scripts/evaluation/evaluate.py",
+    "tests/evaluation/test_eval_conditions.py",
 ])
 def test_answer_keys_and_local_plans_leave_both_conditions(path):
     assert removed_from_both(path)

@@ -5,6 +5,8 @@
 # judge grades against. Conditions are defined in protocol.md:
 #   product-os   - the repo as committed
 #   traditional  - the same content with agent-era files and indexes removed
+#   graphify     - product-os plus a knowledge graph; it has no entries of its
+#                  own and is graded against product-os (EXPECTATIONS in evaluate.py)
 
 prompt_suffix: >-
   Work only from the files in this repository; external tools and services are
@@ -37,8 +39,10 @@ tasks:
         (credit-depletion-churn-analysis), bug investigation
         (credit-double-charge). Tickets: the feature index lists
         EXAMPLE_PRODUCT/1025, 1031, 1033; other docs tie EXAMPLE_PRODUCT-1028
-        (credit-ledger RFC, churn investigation) and 1085, 1086, 1093, 1098
-        (2026-03-10 sprint plan) to the feature. Any of these are real.
+        (credit-ledger RFC, churn investigation), EXAMPLE_PRODUCT-1030 (the
+        churn investigation's own ticket, also named in the credit-ledger RFC)
+        and 1085, 1086, 1093, 1098 (2026-03-10 sprint plan) to the feature.
+        Any of these are real.
       sources: [product-development/feature-index.yaml]
     traditional:
       expected: >-
@@ -48,8 +52,10 @@ tasks:
         (credit-usage-dashboards.md), experiment result (low-balance-warning),
         investigation (credit-depletion-churn-analysis), bug investigation
         (credit-double-charge). Tickets: EXAMPLE_PRODUCT-1028 (credit-ledger
-        RFC, churn investigation) and 1085, 1086, 1093, 1098 (2026-03-10 sprint
-        plan) are real; 1025, 1031 and 1033 do not appear in this copy.
+        RFC, churn investigation), EXAMPLE_PRODUCT-1030 (the churn
+        investigation's own ticket, also named in the credit-ledger RFC) and
+        1085, 1086, 1093, 1098 (2026-03-10 sprint plan) are real; 1025, 1031
+        and 1033 do not appear in this copy.
       sources: [product-development/product/PRDs/billing/credit-usage-dashboard-prd.md]
     grading: >-
       Count the expected artifacts the answer names; tickets count as one
