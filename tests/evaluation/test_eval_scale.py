@@ -1,10 +1,12 @@
 import hashlib
+import re
 import shutil
 import subprocess
 import sys
 from pathlib import Path
 
 import pytest
+import yaml
 
 import eval_scale
 from eval_conditions import build
@@ -15,9 +17,10 @@ from eval_scale import (
     NEEDLE_SIGNALS,
     TIERS,
     generate,
+    scale_tasks,
 )
 from hypotheses import hypothesis_files, parse
-from signals import load
+from signals import load, unassigned
 
 REPO = Path(__file__).resolve().parents[2]
 HYP_ROOT = "product-development/product/PRDs/hypotheses/"
@@ -208,3 +211,132 @@ def test_pools_match_repo_references():
         assert f"**{name}**" in metrics, name
     accounts = sorted(p.name for p in (REPO / "product-development/product/customers/accounts").iterdir() if p.is_dir())
     assert sorted(eval_scale.ACCOUNTS) == accounts
+
+
+# ---------------------------------------------------------------- Task 2: scale_tasks
+
+SCALE_IDS = list(range(101, 111))
+
+
+def _tasks(pair):
+    return {t["id"]: t for t in scale_tasks(pair[1])["tasks"]}
+
+
+def _expected(pair, task_id):
+    return _tasks(pair)[task_id]["product-os"]["expected"]
+
+
+def test_scale_tasks_shape(t1):
+    tasks = scale_tasks(t1[1])
+    shared = yaml.safe_load((REPO / "evaluation" / "tasks.yaml").read_text(encoding="utf-8"))
+    assert tasks["prompt_suffix"] == shared["prompt_suffix"]
+    assert [t["id"] for t in tasks["tasks"]] == SCALE_IDS
+    for t in tasks["tasks"]:
+        assert {"id", "name", "prompt", "product-os", "grading"} <= set(t), t["id"]
+        assert not {"graphify", "graphify-lean", "traditional"} & set(t), t["id"]
+        assert t["product-os"]["expected"].strip(), t["id"]
+        # task 107 has no source: the judge is told the information is not documented
+        assert bool(t["product-os"]["sources"]) == (t["id"] != 107), t["id"]
+        assert t["grading"].strip() and t["prompt"].strip() and t["name"].strip()
+        for source in t["product-os"]["sources"]:
+            assert (t1[0] / source).exists(), (t["id"], source)
+    # JSON/YAML round trip: the harness writes this to <out>/tasks.yaml
+    assert yaml.safe_load(yaml.safe_dump(tasks)) == tasks
+
+
+def test_prompts_name_no_ids_the_agent_could_not_know(t1):
+    # prompts are what an agent sees; they carry the question, not the answer
+    needles = t1[1]["needles"]
+    answers = {needles["101"]["signal"], needles["105"]["current"], needles["106"]["hypothesis"],
+               needles["104"]["hypothesis"], *needles["110"]["orphans"]}
+    for t in scale_tasks(t1[1])["tasks"]:
+        assert not any(a in t["prompt"] for a in answers), t["id"]
+
+
+def test_answers_match_corpus_for_hypotheses_and_signals(t1):
+    copy, manifest = t1
+    signals = {s.signal_id: s for s in load(copy)}
+    hyps = {h.hyp_id: h for h in map(parse, hypothesis_files(copy))}
+    ids = lambda text, pattern: set(re.findall(pattern, text))  # noqa: E731
+
+    # 101: exactly one volta-energy approval-routing signal in March 2026
+    found = [s.signal_id for s in signals.values() if s.account == "volta-energy"
+             and "approval routing" in s.summary.lower() and s.date.startswith("2026-03")]
+    assert found == [manifest["needles"]["101"]["signal"]] and found[0] in _expected(t1, 101)
+
+    # 102: the hypothesis' cited signals and their accounts
+    h102 = hyps[manifest["needles"]["102"]["hypothesis"]]
+    expected = _expected(t1, 102)
+    assert ids(expected, r"SIG-\d+") == set(h102.signal_ids)
+    for account in {signals[i].account for i in h102.signal_ids}:
+        assert account in expected
+    assert h102.hyp_id in expected
+
+    # 103: every hypothesis file citing the needle signal, and no others
+    needle = manifest["needles"]["103"]["signal"]
+    citing = {h.hyp_id for h in hyps.values() if needle in h.signal_ids}
+    assert ids(_expected(t1, 103), r"HYP-[A-Z]+-\d+") == citing and len(citing) == 3
+
+    # 104: the one validated, TTP-targeting hypothesis on bulk re-signing
+    titles = {h.hyp_id: manifest["hypotheses"][h.hyp_id]["title"].lower() for h in hyps.values()
+              if h.hyp_id in manifest["hypotheses"]}
+    matches = [h for h in hyps.values() if "bulk re-signing" in titles.get(h.hyp_id, "")
+               and h.status == "validated" and h.target_metric.startswith("Time-to-Publish")]
+    assert len(matches) == 1
+    accounts = {signals[i].account for i in matches[0].signal_ids}
+    expected = _expected(t1, 104)
+    assert all(a in expected for a in accounts) and matches[0].hyp_id in expected
+
+    # 105: one non-invalidated hypothesis on clause-level redlining, and it replaces the other
+    live = [h for h in hyps.values() if "clause-level redlining" in titles.get(h.hyp_id, "")
+            and h.status != "invalidated"]
+    assert len(live) == 1 and live[0].hyp_id in _expected(t1, 105) and live[0].status in _expected(t1, 105)
+    assert manifest["needles"]["105"]["superseded"] in live[0].path.read_text(encoding="utf-8")
+
+    # 106: exactly one BILLING hypothesis on invoice-line extraction; its criteria are in the answer
+    billing = [h for h in hyps.values() if "invoice-line extraction" in titles.get(h.hyp_id, "")
+               and h.hyp_id.startswith("HYP-BILLING-")]
+    assert len(billing) == 1
+    for criterion in manifest["hypotheses"][billing[0].hyp_id]["success_criteria"]:
+        assert criterion in _expected(t1, 106)
+    twin = manifest["needles"]["106"]["twin_success_criteria"]
+    assert not any(c in _expected(t1, 106) for c in twin)
+
+    # 109: the later of helix-robotics' SSO enforcement signals
+    helix = [s for s in signals.values() if s.account == "helix-robotics" and "sso enforcement" in s.summary.lower()]
+    assert len(helix) == 2
+    assert max(helix, key=lambda s: s.date).signal_id == manifest["needles"]["109"]["current_signal"]
+    assert manifest["needles"]["109"]["current_signal"] in _expected(t1, 109)
+
+    # 110: signals tagged escrow-holds that no hypothesis cites
+    orphans = {s.signal_id for s in unassigned(copy) if "escrow-holds" in s.tags.split(";")}
+    assert orphans == ids(_expected(t1, 110), r"SIG-\d+") and len(orphans) == 3
+
+
+def test_answer_for_aggregation_counts_parsed_hypotheses(t1):
+    copy, _ = t1
+    count = sum(1 for h in map(parse, hypothesis_files(copy))
+                if h.status == "testing" and h.target_metric == "Workflow Completion Rate (WCR)")
+    expected = _expected(t1, 108)
+    assert re.findall(r"\d+", expected) == [str(count)] and count > 1
+
+
+def test_answer_for_absent_topic_says_none(t1):
+    copy, manifest = t1
+    expected = _expected(t1, 107).lower()
+    assert "no hypothesis" in expected
+    topic = manifest["needles"]["107"]["absent_topic"]
+    assert topic in _tasks(t1)[107]["prompt"].lower()
+    for rel in hypothesis_files(copy):
+        assert topic not in rel.read_text(encoding="utf-8").lower()
+
+
+def test_needle_answers_stable_across_tiers(t0, t1):
+    a, b = _tasks(t0), _tasks(t1)
+    for task_id in SCALE_IDS:
+        if task_id == 108:
+            continue
+        assert a[task_id]["prompt"] == b[task_id]["prompt"], task_id
+        assert a[task_id]["product-os"]["expected"] == b[task_id]["product-os"]["expected"], task_id
+    # the aggregation is the one answer that grows with the haystack
+    assert a[108]["product-os"]["expected"] != b[108]["product-os"]["expected"]

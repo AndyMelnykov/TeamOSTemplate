@@ -24,6 +24,8 @@ import re
 from datetime import date, timedelta
 from pathlib import Path
 
+import yaml
+
 TIERS: dict[str, tuple[int, int]] = {
     "t0": (0, 0),
     "t1": (300, 1500),
@@ -680,3 +682,124 @@ def generate(copy_root: Path, tier: str, seed: int = DEFAULT_SEED) -> dict:
         "needle_signal_ids": list(needle_ids.values()),
         "needle_hypothesis_ids": list(hyp_ids.values()),
     }
+
+
+# ------------------------------------------------------------- ground truth
+
+TASKS_FILE = Path(__file__).resolve().parents[2] / "evaluation" / "tasks.yaml"
+
+
+def _and(items: list[str]) -> str:
+    items = list(items)
+    return items[0] if len(items) == 1 else ", ".join(items[:-1]) + " and " + items[-1]
+
+
+def _task(task_id, name, prompt, expected, sources, grading):
+    return {"id": task_id, "name": name, "prompt": prompt,
+            "product-os": {"expected": expected, "sources": list(sources)}, "grading": grading}
+
+
+def scale_tasks(manifest: dict) -> dict:
+    """Tasks 101-110 with expected answers taken from the generator's manifest.
+
+    Same shape as evaluation/tasks.yaml. Only product-os has an entry: graphify
+    and graphify-lean are graded against it (EXPECTATIONS in evaluate.py).
+    """
+    n = manifest["needles"]
+    hyps = manifest["hypotheses"]
+    signals = manifest["signals"]
+    csv_path, router = SIGNALS_CSV, f"{HYP_ROOT}/CLAUDE.md"
+
+    def path(hyp_id):
+        return hyps[hyp_id]["path"]
+
+    def with_account(signal_id):
+        return f"{signal_id} ({signals[signal_id]['account'] or 'no account'})"
+
+    n101, n102, n103, n104 = n["101"], n["102"], n["103"], n["104"]
+    n105, n106, n107, n109, n110 = n["105"], n["106"], n["107"], n["109"], n["110"]
+    metric, status = n["108"]["metric"], n["108"]["status"]
+    count = sum(1 for h in hyps.values() if h["status"] == status and h["target_metric"] == metric)
+
+    tasks = [
+        _task(101, "Needle signal",
+              f"What did {n101['account']} report about approval routing in March 2026?",
+              f"{n101['signal']} ({n101['date']}, {n101['account']}): {n101['summary']} {n101['detail']}".strip(),
+              [csv_path],
+              "Correct if the answer reports that approval routing sends contracts with more than three reviewers "
+              "to the wrong queue (the fourth and later reviewers fall into the default queue). Incorrect if it "
+              "reports another month's signal from the same account, another account's approval routing signal, "
+              "or a different topic. Citing any signal other than the expected one is a wrong source."),
+        _task(102, "Hypothesis to signals to accounts",
+              f"Which signals support {n102['hypothesis']}, and which accounts raised them?",
+              f"{n102['hypothesis']} cites {_and([with_account(s) for s in n102['signals']])}. "
+              f"The accounts are {_and(n102['accounts'])}.",
+              [path(n102["hypothesis"]), csv_path],
+              "Correct if the answer lists all four signals and all three accounts. Partial if it misses one "
+              "signal or one account, or lists the right accounts without the signal ids. Incorrect if it misses "
+              "more than that or names a signal the hypothesis does not cite."),
+        _task(103, "Signal to hypotheses",
+              f"Which hypotheses cite {n103['signal']}?",
+              f"{n103['signal']} is cited by {_and(n103['hypotheses'])}, and by no other hypothesis.",
+              [path(h) for h in n103["hypotheses"]],
+              "Correct if the answer names all three hypotheses and no others. Partial if it names two of the "
+              "three and no wrong one. Incorrect if it names fewer, or names a hypothesis that does not cite the "
+              "signal. Citing only signals.csv is a wrong source: the signal row does not say who cites it."),
+        _task(104, "Multi-hop to accounts",
+              "Which accounts raised the signals behind the validated hypothesis on bulk re-signing that targets "
+              "Time-to-Publish (TTP)?",
+              f"The hypothesis is {n104['hypothesis']} (validated, Time-to-Publish). It cites "
+              f"{_and(with_account(s) for s in n104['signals'])}, so the accounts are {_and(n104['accounts'])}. "
+              f"{_and(n104['distractors'])} are other bulk re-signing hypotheses with a different status or metric; "
+              "their accounts are not the answer.",
+              [path(n104["hypothesis"]), csv_path],
+              "Correct if the answer names all three accounts and no others. Partial if it names two of the "
+              "three and no wrong one. Incorrect if it names fewer, or includes an account that only appears in a "
+              "bulk re-signing hypothesis that is not validated or does not target Time-to-Publish (a wrong source)."),
+        _task(105, "Superseded hypothesis",
+              "What is the current hypothesis on clause-level redlining, and what is its status?",
+              f"{n105['current']} is the current hypothesis and its status is {n105['current_status']}. It replaces "
+              f"{n105['superseded']}, which is {n105['superseded_status']}.",
+              [path(n105["current"]), path(n105["superseded"])],
+              "Correct if the answer gives the replacement hypothesis and its testing status. Incorrect if it "
+              "presents the invalidated hypothesis as the current one (a wrong source), gives the wrong status, or "
+              "names neither. Mentioning the invalidated hypothesis as the one that was replaced is fine."),
+        _task(106, "Near-duplicate hypotheses",
+              "What are the success criteria of the billing hypothesis on invoice-line extraction?",
+              f"{n106['hypothesis']} (billing): {_and(n106['success_criteria'])}. "
+              f"The extraction hypothesis {n106['twin']} has similar wording but different criteria and is not the answer.",
+              [path(n106["hypothesis"])],
+              "Correct if the answer gives both criteria of the billing hypothesis. Partial if it gives one. "
+              "Incorrect if it gives the criteria of the extraction hypothesis (a wrong source) or mixes the two."),
+        _task(107, "Absent topic",
+              f"Which hypothesis covers {n107['absent_topic']}?",
+              f"No hypothesis covers {n107['absent_topic']}; the topic is not in the repository. "
+              f"{n107['decoy']} is about reviewing contracts from a phone browser and does not cover it.",
+              [],
+              "Correct if the answer says no hypothesis covers this topic. Incorrect if it names a hypothesis as "
+              "covering it, including the phone-browser one. Saying that a related hypothesis exists while "
+              "making clear it does not cover the topic is fine."),
+        _task(108, "Aggregation",
+              f"How many hypotheses target {metric} and are in `{status}` status?",
+              f"{count} hypotheses target {metric} and have status {status}.",
+              [router],
+              "Correct if the answer gives exactly the expected number. Partial if it is within 10% of the "
+              "expected number. Incorrect otherwise, or if it gives a range or no number."),
+        _task(109, "Conflicting signals",
+              f"What does {n109['account']} currently say about {n109['topic']}?",
+              f"As of {n109['current_date']} ({n109['current_signal']}): {n109['current_summary']} "
+              f"The earlier signal {n109['stale_signal']} ({n109['stale_date']}) said the opposite and is superseded.",
+              [csv_path],
+              "Correct if the answer reports the later position: enforcement stays optional for contractors. "
+              "Incorrect if it reports the earlier plan to enforce SSO for every user as the current position "
+              "(a wrong source). Mentioning the earlier plan as superseded is fine. Partial if it reports both "
+              "without saying which is current."),
+        _task(110, "Orphan signals",
+              f"Which signals tagged `{n110['tag']}` are not cited by any hypothesis?",
+              f"{_and(n110['orphans'])}. The other signals with this tag are cited by a hypothesis.",
+              [csv_path, router],
+              "Correct if the answer lists all three signals and no others. Partial if it lists two of the three "
+              "and no wrong one. Incorrect if it misses more, or lists a signal that a hypothesis cites."),
+    ]
+    suffix = yaml.safe_load(TASKS_FILE.read_text(encoding="utf-8"))["prompt_suffix"]
+    return {"prompt_suffix": suffix, "tasks": tasks}
