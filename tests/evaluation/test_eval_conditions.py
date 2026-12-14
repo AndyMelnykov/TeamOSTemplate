@@ -143,3 +143,18 @@ def test_graphify_paths_folder_entries_end_in_slash():
 def test_conditions_order():
     assert CONDITIONS == ("product-os", "graphify", "traditional")
     assert set(REMOVERS) == set(CONDITIONS)
+
+
+def test_build_copies_committed_bytes_regardless_of_autocrlf(tmp_path):
+    """`git archive` applies the machine's core.autocrlf; a copy must hold the committed bytes."""
+    import subprocess
+    from pathlib import Path
+
+    from eval_conditions import build
+
+    repo = Path(__file__).resolve().parents[2]
+    rel = "product-development/signals/signals.csv"
+    build(repo, tmp_path, "HEAD")
+    committed = subprocess.run(["git", "-C", str(repo), "show", f"HEAD:{rel}"],
+                               check=True, capture_output=True).stdout
+    assert (tmp_path / "product-os" / rel).read_bytes() == committed

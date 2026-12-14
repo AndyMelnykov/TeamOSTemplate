@@ -95,7 +95,9 @@ REMOVERS: dict[str, Callable[[str], bool]] = {
 
 
 def _extract(repo_root: Path, ref: str, dest: Path, keep) -> list[str]:
-    archive = subprocess.run(["git", "-C", str(repo_root), "archive", ref],
+    # core.autocrlf=false: archive would otherwise convert to this machine's line endings,
+    # so a Windows copy would differ byte for byte from a POSIX one (and from the commit).
+    archive = subprocess.run(["git", "-c", "core.autocrlf=false", "-C", str(repo_root), "archive", ref],
                              check=True, capture_output=True).stdout
     kept = []
     with tarfile.open(fileobj=io.BytesIO(archive)) as tar:
