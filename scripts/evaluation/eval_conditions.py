@@ -5,6 +5,9 @@ product-os   - the repo at a git ref, minus the answer keys (evaluation/), the
                local-only plans and every Graphify file.
 graphify     - product-os plus the Graphify files: the knowledge graph, its MCP
                config, project hook and how-to doc (GRAPHIFY_PATHS).
+graphify-lean - the scale run's third arm: graphify minus the wiring (hooks, the always-on
+               rules block, the how-to doc). It keeps the graph and its MCP config,
+               so it separates the graph's cost from the cost of how Graphify is wired in.
 traditional  - the same content as a team kept it before agents: requirements,
                designs, engineering and analytics docs, account notes and
                meeting docs. Routers, indexes, reference/, signals, workflow
@@ -24,6 +27,8 @@ from typing import Callable
 from pathlib import Path, PurePosixPath
 
 CONDITIONS = ("product-os", "graphify", "traditional")
+# The scale run (docs/superpowers/plans/2026-12-14-graphify-scale-eval.md): no `traditional`, which has no signals or hypotheses.
+SCALE_CONDITIONS = ("product-os", "graphify", "graphify-lean")
 
 # Answer keys, local-only plans, and the harness's own code (which names tasks and features).
 BOTH_REMOVED_PREFIXES = ("evaluation/", "docs/superpowers/", ".superpowers/",
@@ -38,6 +43,15 @@ GRAPHIFY_PATHS = (
     ".claude/CLAUDE.md",
     ".claude/skills/graphify/",
     "graphify-out/",
+    "docs/agents/graphify.md",
+)
+
+# What graphify-lean drops from graphify: the wiring. `.claude/CLAUDE.md` holds only Graphify's
+# rules block and skill registration, so the whole file goes. The graph, `.mcp.json`,
+# `.graphifyignore` and the `/graphify` skill stay.
+LEAN_REMOVED = (
+    ".claude/settings.json",
+    ".claude/CLAUDE.md",
     "docs/agents/graphify.md",
 )
 
@@ -75,6 +89,10 @@ def removed_from_graphify(path: str) -> bool:
     return removed_from_both(path)
 
 
+def removed_from_graphify_lean(path: str) -> bool:
+    return removed_from_graphify(path) or path in LEAN_REMOVED
+
+
 def removed_from_traditional(path: str) -> bool:
     if removed_from_product_os(path):
         return True
@@ -94,6 +112,10 @@ REMOVERS: dict[str, Callable[[str], bool]] = {
 }
 
 
+# Every condition the harness can build. REMOVERS stays the original three.
+ALL_REMOVERS: dict[str, Callable[[str], bool]] = {**REMOVERS, "graphify-lean": removed_from_graphify_lean}
+
+
 def _extract(repo_root: Path, ref: str, dest: Path, keep) -> list[str]:
     # core.autocrlf=false: archive would otherwise convert to this machine's line endings,
     # so a Windows copy would differ byte for byte from a POSIX one (and from the commit).
@@ -111,14 +133,15 @@ def _extract(repo_root: Path, ref: str, dest: Path, keep) -> list[str]:
     return sorted(kept)
 
 
-def build(repo_root: Path, out_dir: Path, ref: str = "HEAD") -> dict[str, list[str]]:
-    """Write out_dir/<condition>/ for every condition; return the files in each."""
+def build(repo_root: Path, out_dir: Path, ref: str = "HEAD",
+          conditions: tuple[str, ...] = CONDITIONS) -> dict[str, list[str]]:
+    """Write out_dir/<condition>/ for each of `conditions`; return the files in each."""
     manifests = {}
-    for condition in CONDITIONS:
+    for condition in conditions:
         dest = out_dir / condition
         if dest.exists():
             shutil.rmtree(dest)
         dest.mkdir(parents=True)
-        remove = REMOVERS[condition]
+        remove = ALL_REMOVERS[condition]
         manifests[condition] = _extract(repo_root, ref, dest, lambda name: not remove(name))
     return manifests
