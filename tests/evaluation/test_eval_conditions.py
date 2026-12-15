@@ -158,3 +158,51 @@ def test_build_copies_committed_bytes_regardless_of_autocrlf(tmp_path):
     committed = subprocess.run(["git", "-C", str(repo), "show", f"HEAD:{rel}"],
                                check=True, capture_output=True).stdout
     assert (tmp_path / "product-os" / rel).read_bytes() == committed
+
+
+# ---------------------------------------------------------------- scale arms
+
+def test_scale_conditions_are_three_and_original_conditions_unchanged():
+    from eval_conditions import SCALE_CONDITIONS
+    assert SCALE_CONDITIONS == ("product-os", "graphify", "graphify-lean")
+    assert CONDITIONS == ("product-os", "graphify", "traditional")
+
+
+@pytest.mark.parametrize("path", [
+    ".claude/settings.json", ".claude/CLAUDE.md", "docs/agents/graphify.md",
+])
+def test_lean_drops_wiring(path):
+    from eval_conditions import removed_from_graphify_lean
+    assert removed_from_graphify_lean(path)
+    assert not removed_from_graphify(path)
+
+
+@pytest.mark.parametrize("path", [
+    "graphify-out/graph.json", ".mcp.json", ".graphifyignore", "CLAUDE.md", "reference/metrics.md",
+])
+def test_lean_keeps_graph_and_product_os(path):
+    from eval_conditions import removed_from_graphify_lean
+    assert not removed_from_graphify_lean(path)
+
+
+def test_lean_still_loses_answer_keys():
+    from eval_conditions import removed_from_graphify_lean
+    assert removed_from_graphify_lean("evaluation/tasks.yaml")
+
+
+def test_lean_copy_has_no_hooks_or_rules(tmp_path):
+    from pathlib import Path
+
+    from eval_conditions import build
+    repo = Path(__file__).resolve().parents[2]
+    manifests = build(repo, tmp_path, "HEAD", conditions=("graphify", "graphify-lean"))
+    lean = set(manifests["graphify-lean"])
+    assert "graphify-out/graph.json" in lean
+    assert ".claude/settings.json" not in lean and "docs/agents/graphify.md" not in lean
+    claude_md = tmp_path / "graphify-lean" / ".claude" / "CLAUDE.md"
+    assert not claude_md.exists() or "graphify" not in claude_md.read_text(encoding="utf-8").lower()
+    # the graphify arm keeps its wiring
+    assert ".claude/settings.json" in manifests["graphify"]
+    # nothing but the wiring differs
+    assert set(manifests["graphify"]) - lean == {
+        ".claude/settings.json", ".claude/CLAUDE.md", "docs/agents/graphify.md"}
