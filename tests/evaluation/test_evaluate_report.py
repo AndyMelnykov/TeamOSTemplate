@@ -64,3 +64,59 @@ def test_runs_csv_has_graph_and_denied_calls(tmp_path):
         by_id = {r["run_id"]: r for r in csv.DictReader(f)}
     assert (by_id["graphify-t1-r1"]["graph_calls"], by_id["graphify-t1-r1"]["denied_calls"]) == ("3", "1")
     assert (by_id["product-os-t1-r1"]["graph_calls"], by_id["product-os-t1-r1"]["denied_calls"]) == ("0", "0")
+
+
+# ---------------------------------------------------------------- curve
+
+def _tier(po_tokens, lean_tokens, build, wrong=False):
+    rows = []
+    for task in (101, 102, 103, 104, 110):
+        for c, tokens in (("product-os", po_tokens), ("graphify", lean_tokens + 6000), ("graphify-lean", lean_tokens)):
+            rows.append(_row(c, task, 1, "correct" if c != "graphify" or task == 101 else "incorrect",
+                             context_tokens=tokens, turns=5, wrong_source=wrong and c == "graphify"))
+    return {"rows": rows, "build": build}
+
+
+def test_curve_table_and_break_even():
+    from evaluate import curve_markdown
+    tiers = {"t0": _tier(50_000, 55_000, {"input_tokens": 100_000, "output_tokens": 20_000, "wall_s": 60}),
+             "t1": _tier(80_000, 70_000, {"input_tokens": 1_900_000, "output_tokens": 100_000, "wall_s": 3600})}
+    out = curve_markdown(tiers)
+    assert "| t0 | t1 |" in out
+    assert "t1 — break-even: 200 queries" in out           # 2,000,000 / (80,000 - 70,000)
+    assert "t0 — break-even: never" in out                  # lean costs more than Product OS: no saving
+    assert "| Product OS | 50,000 | 80,000 |" in out        # median context tokens
+    assert "| Graphify (graph tools only) | 55,000 | 70,000 |" in out
+    assert "| Product OS | 5 | 5 |" in out                  # median model calls
+    assert "3,600" in out and "120,000" in out              # build wall time and tokens
+
+
+def test_curve_tolerates_unrecorded_build_tokens_and_missing_conditions():
+    from evaluate import curve_markdown
+    t = _tier(80_000, 70_000, {"input_tokens": None, "output_tokens": None, "wall_s": 12})
+    t["rows"] = [r for r in t["rows"] if r["condition"] != "graphify"]
+    out = curve_markdown({"t0": _tier(50_000, 55_000, None), "t1": t})
+    assert "t1 — break-even: unknown (build tokens not recorded)" in out
+    assert "| Graphify | 61,000 | n/a |" in out
+
+
+def test_curve_cmd_reads_work_dirs(tmp_path):
+    from evaluate import cmd_curve
+    runs = []
+    for tier in ("t0", "t1"):
+        out = tmp_path / tier
+        for row in _tier(80_000, 70_000, None)["rows"]:
+            d = out / "runs" / row["run_id"]
+            d.mkdir(parents=True, exist_ok=True)
+            metrics = {k: v for k, v in row.items() if k not in ("accuracy", "accuracy_v1", "wrong_source",
+                                                                 "cites_expected_source")}
+            (d / "metrics.json").write_text(json.dumps(metrics), encoding="utf-8")
+            (d / "judgment.json").write_text(json.dumps(
+                {"accuracy": row["accuracy"], "wrong_source": False, "cites_expected_source": True}), encoding="utf-8")
+        (out / "scale-manifest.json").write_text(json.dumps({"tier": tier}), encoding="utf-8")
+        (out / "graph-build.json").write_text(json.dumps(
+            {"tier": tier, "input_tokens": 2_000_000, "output_tokens": 0, "wall_s": 1}), encoding="utf-8")
+        runs.append(out)
+    dest = tmp_path / "res" / "scale.md"
+    cmd_curve(SimpleNamespace(runs=runs, dest=dest))
+    assert "| t0 | t1 |" in dest.read_text(encoding="utf-8")

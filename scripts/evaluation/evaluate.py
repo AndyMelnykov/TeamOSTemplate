@@ -23,6 +23,7 @@ import argparse
 import csv
 import glob
 import json
+import math
 import os
 import re
 import shutil
@@ -636,10 +637,107 @@ def cmd_report(args):
     print(summary)
 
 
+# ---------------------------------------------------------------- curve
+
+MULTI_HOP_FAMILIES = (102, 103, 104, 110)
+
+
+def _break_even(rows: list[dict], build: dict | None) -> tuple[str, str]:
+    """(label, working) for how many queries repay one graph build: build tokens / (Product OS - lean) context tokens."""
+    median = {c: _median([r["context_tokens"] for r in rows if r["condition"] == c])
+              for c in ("product-os", "graphify-lean") if any(r["condition"] == c for r in rows)}
+    if len(median) < 2:
+        return "unknown (needs product-os and graphify-lean runs)", ""
+    saving = median["product-os"] - median["graphify-lean"]
+    if saving <= 0:
+        return "never", f"graphify-lean uses {-saving:,.0f} more context tokens per query than Product OS"
+    if not build or build.get("input_tokens") is None:
+        return "unknown (build tokens not recorded)", f"saves {saving:,.0f} tokens per query"
+    tokens = build["input_tokens"] + (build.get("output_tokens") or 0)
+    return f"{math.ceil(tokens / saving):,} queries", f"{tokens:,} build tokens / {saving:,.0f} saved per query"
+
+
+def curve_markdown(tiers: dict[str, dict]) -> str:
+    """One table per metric (a row per condition, a column per tier), then the graph build and break-even per tier.
+
+    `tiers` maps a tier name to {"rows": collect() rows, "build": graph-build.json contents or None}, in curve order.
+    A condition with no runs at a tier shows n/a. Build tokens are what graph-build.json recorded, so a tier built
+    with --cache-from reports only its increment over the previous one.
+    """
+    names = list(tiers)
+    conditions = [c for c in ALL_CONDITIONS if any(r["condition"] == c for t in tiers.values() for r in t["rows"])]
+
+    def table(title, cell):
+        lines = [f"### {title}", "", "| Condition | " + " | ".join(names) + " |", rule(len(names) + 1)]
+        for c in conditions:
+            cells = []
+            for n in names:
+                rs = [r for r in tiers[n]["rows"] if r["condition"] == c]
+                cells.append(cell(rs) if rs else "n/a")
+            lines.append(f"| {DISPLAY[c]} | " + " | ".join(cells) + " |")
+        return lines + [""]
+
+    def rule(n):
+        return "|" + "---|" * n
+
+    def judged(rs):
+        return [r for r in rs if r["accuracy"]]
+
+    def accuracy(rs):
+        return _pct([ACCURACY_SCORE[r["accuracy"]] for r in judged(rs)])
+
+    lines = ["# Scale curve", ""]
+    lines += table("Context tokens per query (median)", lambda rs: f"{_median([r['context_tokens'] for r in rs]):,.0f}")
+    lines += table("Model calls per query (median)", lambda rs: f"{_median([r.get('turns', 0) for r in rs]):g}")
+    lines += table("Accuracy (correct = 1, partial = 0.5)", accuracy)
+    lines += table(f"Accuracy on multi-hop families {'/'.join(map(str, MULTI_HOP_FAMILIES))}",
+                   lambda rs: accuracy([r for r in rs if r["task"] in MULTI_HOP_FAMILIES]))
+    lines += table("Wrong-source rate", lambda rs: _pct([r["wrong_source"] for r in judged(rs)]))
+
+    builds = {n: tiers[n].get("build") for n in names}
+
+    def build_cell(n, key):
+        b = builds[n]
+        return "n/a" if not b or b.get(key) is None else f"{b[key]:,.0f}"
+
+    def build_tokens(n):
+        b = builds[n]
+        return "n/a" if not b or b.get("input_tokens") is None else f"{b['input_tokens'] + (b.get('output_tokens') or 0):,}"
+
+    lines += ["### Graph build", "", "| | " + " | ".join(names) + " |", rule(len(names) + 1),
+              "| Tokens (input + output) | " + " | ".join(build_tokens(n) for n in names) + " |",
+              "| Wall time, s | " + " | ".join(build_cell(n, "wall_s") for n in names) + " |", ""]
+    lines += ["### Break-even", "",
+              "Queries needed before one graph build is repaid by `graphify-lean`'s per-query saving over Product OS.", ""]
+    for n in names:
+        label, working = _break_even(tiers[n]["rows"], builds[n])
+        lines.append(f"- {n} — break-even: {label}" + (f" ({working})" if working else ""))
+    return "\n".join(lines) + "\n"
+
+
+def cmd_curve(args):
+    tiers = {}
+    for out in args.runs:
+        scale_file, build_file = out / "scale-manifest.json", out / "graph-build.json"
+        name = json.loads(scale_file.read_text(encoding="utf-8"))["tier"] if scale_file.exists() else out.name
+        if name in tiers:
+            sys.exit(f"tier {name} appears twice in --runs ({out})")
+        tiers[name] = {"rows": collect(out),
+                       "build": json.loads(build_file.read_text(encoding="utf-8")) if build_file.exists() else None}
+    args.dest.parent.mkdir(parents=True, exist_ok=True)
+    text = curve_markdown(tiers)
+    args.dest.write_text(text, encoding="utf-8")
+    print(text)
+
+
 def main(argv=None):
     sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest="command", required=True)
+    curve = sub.add_parser("curve", help="cross-tier table of tokens, calls, accuracy and graph break-even")
+    curve.add_argument("--runs", type=Path, nargs="+", required=True, metavar="DIR",
+                       help="one work folder per tier, smallest first")
+    curve.add_argument("--dest", type=Path, required=True, help="markdown file to write")
     for name in ("build", "graph", "run", "judge", "report"):
         p = sub.add_parser(name)
         p.add_argument("--out", type=Path, required=True)
@@ -670,6 +768,8 @@ def main(argv=None):
         if name == "report":
             p.add_argument("--dest", type=Path, required=True)
     args = parser.parse_args(argv)
+    if args.command == "curve":
+        return cmd_curve(args)
     {"build": cmd_build, "graph": cmd_graph, "run": cmd_run, "judge": cmd_judge,
      "report": cmd_report}[args.command](args)
 
