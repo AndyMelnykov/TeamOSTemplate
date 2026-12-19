@@ -1,423 +1,1179 @@
-# Graph Report - TeamOSTemplate  (2026-12-09)
+# Graph Report - TeamOSTemplate  (2026-12-19)
 
 ## Corpus Check
-- cluster-only mode — file stats not available
+- 249 files · ~155,481 words
+- Verdict: corpus is large enough that graph structure adds value.
+- Unclassified: 16 file(s) not represented in the graph (top: (none) 11, .csv 4, .ini 1)
 
 ## Summary
-- 848 nodes · 1006 edges · 76 communities (53 shown, 23 thin omitted)
-- Extraction: 87% EXTRACTED · 11% INFERRED · 2% AMBIGUOUS · INFERRED: 111 edges (avg confidence: 0.76)
-- Token cost: 49,971 input · 1,192 output
+- 2452 nodes · 2440 edges · 233 communities (222 shown, 11 thin omitted)
+- Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS
+- Token cost: 1,962,552 input · 345,448 output
 
 ## Graph Freshness
-- Built from commit: `16973336`
+- Built from commit: `561c585d`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
-- Product OS Architecture ADRs
-- Version History Planning
-- Feature Artifact Folders A
-- Lovable and PandaDoc Pricing
-- Custom Domains Analytics
-- Community Marketplace Analytics
-- Feature Artifact Folders B
-- Credit Usage Analytics
-- Global Search Analytics
-- Business Info and Personas
-- Feature Artifact Folders C
-- Customer Account Contexts
-- Feature Artifact Folders D
-- Axiom and Crestview Follow-ups
-- AI Extraction Quality
-- Dropbox Sign and v0 Pricing
-- Feature Artifact Folders E
-- Feature Intake Workflow
-- Pilot Customers and OKRs
-- Ironclad and Replit Pricing
-- Version History Metrics
-- Reference Definitions
-- Sprint Planning Decisions
-- Metric Watch Config
-- Collaboration and Workspaces
-- Bi-Weekly Review March 4
-- Customer Onboarding Process
-- Meetings and SSO
+- 2026-03-18-custom-domain-adoption-funnel.md
+- one-click-deploy-rfc.md
+- Investigation: High Zero-Results Rate in Workflow & Template Search
+- RFC: Community Marketplace
+- version-history
+- AI-Native Product OS
+- Credit Usage Dashboard - Product Requirements Document
+- credit-usage-dashboard
+- 2026-02-11.md
+- README.md
+- Dropbox Sign — TL;DR
+- one-click-deploy-prd.md
+- Project Search (Cmd+K) PRD
+- customer-onboarding-guide.md
+- customers/CLAUDE.md
+- Source files
+- AI-Native Product OS
+- Steps
+- Credit Ledger Data Model - Data Engineering RFC
+- RFC: Search Events Data Pipeline
+- Credit Usage Dashboard - Engineering RFC
+- RFC: Global Search (Cmd+K)
+- Next
+- Step 3: Customer Updates
+- Bi-Weekly Update Workflow Spec
+- Referral credits not granted after paid conversion
+- Credits deducted twice on automation run timeout/retry
+- Auto-renew failing silently for custom domain certs
+- Smart field/clause suggestions returning 500 for users with >50 workflows
+- Team Workspaces - Product Requirements Document
+- Password-protected preview links returning 403 instead of password gate
+- Workflow card thumbnails showing outdated preview screenshots
+- Collaborator cursors showing wrong position after AI field insertion
+- Restoring old version drops saved clause/field blocks
+- Forked template missing branding assets from original
+- Template preview iframe blank on Safari
+- Experiment: Personalized vs Generic Smart Field/Clause Suggestions
+- Community Marketplace PRD
+- Handoff: connect product-intelligence-agent to TeamOSTemplate
+- Experiment: Personalized Template Recommendations vs Category Browse
+- Steps
+- Clause & Field Block Library - Product Requirements Document
+- community-marketplace
+- custom-domains
+- project-search
+- PRDs
 - Bi-Weekly Update Workflow
-- Volta Energy Account
-- Credit Transactions Schema
-- Domain Certificates Schema
-- Project Generations Schema
-- Project Versions Schema
-- Published Templates Schema
-- Search Events Schema
-- Template Forks Schema
-- Platform and Publishing Context
-- Deployments Schema
-- Organizations Schema
-- Projects Schema
-- Subscriptions Schema
-- Users Schema
-- Team Onboarding Guides
-- Credit Usage Dashboard Plan
-- Community Marketplace Feature
-- Bolt.new Pricing Screenshots
-- Progressive Disclosure Design
-- Stackline Account
-- Volta Call March 24
-- One-Click Publish Launch
-- Team Workspaces RFC
-- Sales Enablement Index
-- Credit Usage Experiments
-- Custom Domains Experiments
-- Marketplace and Version Dashboards
-- Search Dashboards and Experiments
-- Data Catalog Tables
-- Workflow Suggestion Bugs
-- Suggestion Engine Plan
-- Real-Time Collaboration Plan
-- Figma Annual Pricing Screenshots
-- Replit Yearly Pricing Screenshots
-- Replit Pro Plan
-- Password-Protected Preview Bug
-- Collaborator Cursor Drift Bug
-- Safari Template Preview Bug
-- Figma Monthly Pricing Screenshot
-- Figma Annual Cropped Screenshot
-- Figma Starter Tier Screenshot
-- Figma Organization Tier Screenshot
-- Replit Core Tier Screenshot
-- Bi-Weekly Update Spec
+- Step 1: Engineering Status
+- Step 2: Customer Call Synthesis
+- Experiment Results: Low-Balance Warning Banner
+- Investigation: Template Fork-to-Publish Conversion
+- metrics
+- custom-domains-rfc.md
+- RFC: Version History
+- calls/summaries/2026-03-10.md
+- Crestview Financial — Call Summary
+- Helix Robotics — Call Summary
+- Meridian Health — Call Summary
+- NovaBridge — Call Summary
+- Pinnacle Media — Call Summary
+- Version History PRD
+- community-marketplace.md
+- Experiment: Version History Onboarding Tooltip
+- Credit Usage Metrics
+- domain-events-pipeline-rfc.md
+- Adobe Acrobat Sign — Pricing Analysis
+- Competitive Feature Matrix
+- Conga — Pricing Analysis
+- Ironclad -- Pricing Analysis
+- Acme Corp — Call Summary
+- Axiom Logistics — Call Summary
+- Axiom Logistics — Call Summary
+- Helix Robotics — Call Summary
+- Volta Energy — Call Summary
+- Volta Energy — Call Summary
+- Updates
+- Updates
+- Jobs to Be Done
+- Process
+- Onboarding: General
+- metrics.md
+- AI-native product OS: version-controlled context that humans and agents both work from
+- one-click-deploy-cta-03-15-2026-experiment-results.md
+- version-history.md
+- RFC: Version Snapshots Data Pipeline
+- RFC: Community Marketplace Analytics Data Models
+- DocuSign — Pricing Model and Tiers
+- PandaDoc — Pricing Model and Tiers
+- Acme Corp - Account Context
+- Axiom Logistics - Account Context
+- Crestview Financial - Account Context
+- Helix Robotics - Account Context
+- NovaBridge - Account Context
+- Pinnacle Media - Account Context
+- Stackline - Account Context
+- Volta Energy - Account Context
+- New Feature Intake Workflow Spec
+- Onboarding: Analytics
+- Onboarding: Data Engineering
+- Onboarding: Design
+- Onboarding: Engineering
+- Onboarding: Product
+- Agent skills
+- Introducing this practice on a product already in development
+- Investigation: Do Users Who Restore Versions Continue Working or Abandon?
+- Domain Events Pipeline - Implementation Plan
+- feature-index.yaml
+- prompt-suggestions
+- Process
+- terminology.md
+- Installing this practice on a new product
+- credit_transactions
+- domain_certificates
+- project_generations
+- project_versions
+- published_templates
+- search_events
+- template_forks
+- 2026-03-10-credit-depletion-churn-analysis.md
+- Schema: `analytics.example_product.workflow_versions`
+- Schema: `analytics.example_product.template_forks`
+- Steps
+- DocuSign — TL;DR
+- PandaDoc — TL;DR
+- Sprint Planning — March 10, 2026
+- AI Extraction v3 - Product Requirements Document
+- custom-domains-prd.md
+- SSO Integration - Product Requirements Document
+- example_product-platform-overview.md
+- platform-vision.md
+- Privacy in tools that analyse AI coding-agent session logs
+- deployments
+- organizations
+- projects
+- subscriptions
+- users
+- Investigation: Do Users Who Hit 0 Credits Churn More?
+- one-click-deploy-metrics.md
+- project-generations.md
+- Document Template Marketplace - Metrics Definition
+- Engineering
+- Frontend
+- Adobe Acrobat Sign — TL;DR
+- Conga — TL;DR
+- Ironclad — TL;DR
+- Axiom Logistics — Call Transcript (Abbreviated)
+- Helix Robotics — Call Transcript (Abbreviated)
+- Sprint Planning Summary — March 10, 2026
+- HYP-EXTRACT-001: Users can't tell whether extracted data is trustworthy enough to publish
+- customer-onboarding-checklist.md
+- Discovery Artifact Types
+- HYP-{AREA}-{NNN}: {Hypothesis title}
+- Issue tracker: GitHub
+- Scale result (t0 and t1)
+- example_product Analytics
+- Dashboard Index
+- credit-usage-dashboard-prd.md
+- Version History - Metrics Definition
+- API Design
+- AI Extraction v3 - Engineering RFC
+- competitive-research/CLAUDE.md
+- Competitors
+- Acme Corp - Call Transcript (Abbreviated)
+- Acme Corp — Call Transcript (Abbreviated)
+- Crestview Financial — Call Transcript (Abbreviated)
+- Helix Robotics — Call Transcript (Abbreviated)
+- Meridian Health — Call Transcript (Abbreviated)
+- NovaBridge — Call Transcript (Abbreviated)
+- Pinnacle Media — Call Transcript (Abbreviated)
+- Volta Energy — Call Transcript (Abbreviated)
+- Volta Energy — Call Transcript (Abbreviated)
+- Product Context
+- example_product-business-info.md
+- q2-2026-roadmap.md
+- Signal Contract
+- Schema: `analytics.example_product.published_templates`
+- SSO Integration - Engineering RFC
+- one-click-deploy
+- example_product Product Context
+- Competitive Research
+- Axiom Logistics — Call Transcript (Abbreviated)
+- Sales Enablement
+- Domain Docs
+- Architecture
+- Findings
+- Data Engineering
+- Security Considerations
+- Rollout Plan
+- template-customizer
+- Customer Insights
+- Meetings
+- Billing
+- User Stories
+- Launch Plan
+- Launch Plan
+- Launch Plan
+- Processes
+- Product Loop
+- Search Events Data Pipeline
+- Referral tracking
+- Team seat management
+- Preview environments
+- Activity feed
+- Global search (Cmd+K)
+- Instruction suggestions
+- Real-time collaboration
+- Template customizer
+- Phase 3: Frontend
+- Crestview Financial - Call Summary
+- Meridian Health - Call Summary
+- Pinnacle Media - Call Summary
+- Stackline - Call Summary
+- Extraction Quality
+- Structured navigation over embeddings for primary retrieval
+- feature-index.yaml as the single join table across functions
+- Human approval required before agents write to canonical/shared context
+- 0004-single-agent-no-orchestration.md
+- Opportunity and hypothesis files as a discovery layer before PRDs
+- TeamOSTemplate is the integration layer; external agents are source adapters
+- A hypothesis is the one discovery artifact; signals feed it
+- custom-domains-dashboards.md
+- Version History - Dashboard Links
+- Primary Results
+- Launch Emails
+- strategy/CLAUDE.md
+- Signals
+- reference/CLAUDE.md
+- Team
+- project-search-dashboards.md
+- tables
+- bi-weekly-transcript.md
+- sla-policy.md
 
 ## God Nodes (most connected - your core abstractions)
-1. `Product Loop` - 18 edges
-2. `README.md (AI-Native Product OS)` - 17 edges
-3. `custom-domains` - 14 edges
-4. `project-search` - 14 edges
+1. `AI-Native Product OS` - 15 edges
+2. `Credit Usage Dashboard - Product Requirements Document` - 15 edges
+3. `AI-Native Product OS` - 14 edges
+4. `version-history` - 14 edges
 5. `community-marketplace` - 14 edges
-6. `version-history` - 14 edges
-7. `credit-usage-dashboard` - 14 edges
-8. `tables` - 13 edges
-9. `PandaDoc Pricing Model and Tiers` - 12 edges
-10. `Dropbox Sign Pricing Analysis` - 11 edges
+6. `custom-domains` - 14 edges
+7. `project-search` - 14 edges
+8. `credit-usage-dashboard` - 14 edges
+9. `tables` - 13 edges
+10. `Referral credits not granted after paid conversion` - 13 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `Bolt pricing page full-page screenshot, monthly billing, with FAQ` --semantically_similar_to--> `DocuSign pricing analysis`  [AMBIGUOUS] [semantically similar]
-  product-development/product/competitive-research/competitors/docusign/images/pricing-monthly.png → product-development/product/competitive-research/competitors/docusign/pricing.md
-- `Figma pricing page full-page screenshot, monthly billing` --semantically_similar_to--> `Adobe Acrobat Sign pricing analysis`  [AMBIGUOUS] [semantically similar]
-  product-development/product/competitive-research/competitors/adobe-acrobat-sign/images/pricing-monthly.png → product-development/product/competitive-research/competitors/adobe-acrobat-sign/pricing.md
-- `Stitch (BETA) welcome/projects UI screenshot` --semantically_similar_to--> `Conga pricing analysis`  [AMBIGUOUS] [semantically similar]
-  product-development/product/competitive-research/competitors/conga/images/pricing-monthly.png → product-development/product/competitive-research/competitors/conga/pricing.md
-- `Bug: Version restore drops saved clause/field blocks` --semantically_similar_to--> `Investigation: Version Restore Abandonment`  [AMBIGUOUS] [semantically similar]
-  product-development/engineering/bug-investigations/prototyping/bug-03-18-2026-version-restore-data-loss/investigation-plan.md → product-development/analytics/investigations/prototyping/2026-03-12-version-restore-abandonment.md
-- `Talk outline` --conceptually_related_to--> `README.md (AI-Native Product OS)`  [INFERRED]
-  docs/presentations/talk-outline.md → README.md
+- None detected - all connections are within the same source files.
 
 ## Import Cycles
 - None detected.
 
-## Hyperedges (group relationships)
-- **Community marketplace plan, RFC, rollout and data model** — product_development_engineering_plans_starter_templates_community_marketplace, product_development_engineering_rfcs_starter_templates_community_marketplace_rfc, product_development_engineering_rfcs_starter_templates_community_marketplace_rfc_rollout_plan, product_development_engineering_rfcs_starter_templates_community_marketplace_rfc_published_templates, product_development_engineering_rfcs_starter_templates_community_marketplace_rfc_template_ratings [EXTRACTED 0.85]
-- **Enterprise security and compliance blockers across accounts** — product_development_product_customers_accounts_crestview_financial_calls_summaries_2026_03_14_sso_saml, product_development_product_customers_accounts_crestview_financial_calls_summaries_2026_03_14_audit_log_gap, product_development_product_customers_accounts_meridian_health_calls_summaries_2026_03_19_hipaa_audit_trail, product_development_product_customers_accounts_meridian_health_calls_summaries_2026_03_19_baa, product_development_product_customers_accounts_acme_corp_calls_summaries_2026_03_10_sso_requirement [EXTRACTED 0.85]
-- **Global search plan, RFC, and search tables** — product_development_engineering_plans_home_page_project_search, product_development_engineering_rfcs_home_page_project_search_rfc, product_development_engineering_rfcs_home_page_project_search_rfc_search_index, product_development_engineering_rfcs_home_page_project_search_rfc_search_events [EXTRACTED 0.85]
-- **Repo-wide architecture decisions** — adr_0001, adr_0002, adr_0003, adr_0004, adr_0006, adr_0007, adr_0008 [EXTRACTED 0.90]
-- **Bi-Weekly Update Workflow Steps 1-5** — product_development_product_workflows_bi_weekly_update_step_1_eng_status, product_development_product_workflows_bi_weekly_update_step_2_call_synthesis, product_development_product_workflows_bi_weekly_update_step_3_customer_updates, product_development_product_workflows_bi_weekly_update_step_4_push_to_gdoc, product_development_product_workflows_bi_weekly_update_step_5_review [EXTRACTED 0.90]
-- **Competitive Strategy Plan Agents and Assembly** — product_development_product_strategy_plans_example_product_competitive_strategy_plan_agent1, product_development_product_strategy_plans_example_product_competitive_strategy_plan_agent2, product_development_product_strategy_plans_example_product_competitive_strategy_plan_agent3, product_development_product_strategy_plans_example_product_competitive_strategy_plan_agent4, product_development_product_strategy_plans_example_product_competitive_strategy_plan_assembly [EXTRACTED 0.90]
-- **Dropbox Sign pricing tier ladder** — product_development_product_competitive_research_competitors_dropbox_sign_pricing_free_tier, product_development_product_competitive_research_competitors_dropbox_sign_pricing_essentials_tier, product_development_product_competitive_research_competitors_dropbox_sign_pricing_standard_tier, product_development_product_competitive_research_competitors_dropbox_sign_pricing_enterprise_tier [EXTRACTED 0.90]
-- **Screenshots cited by PandaDoc pricing doc (all showing Lovable pricing, not PandaDoc)** — product_development_product_competitive_research_competitors_pandadoc_images_pricing_monthly, product_development_product_competitive_research_competitors_pandadoc_images_pricing_monthly_cropped, product_development_product_competitive_research_competitors_pandadoc_images_pricing_yearly, product_development_product_competitive_research_competitors_pandadoc_images_pricing_yearly_cropped, product_development_product_competitive_research_competitors_pandadoc_images_tier_free, product_development_product_competitive_research_competitors_pandadoc_images_tier_mid, product_development_product_competitive_research_competitors_pandadoc_images_tier_teams, product_development_product_competitive_research_competitors_pandadoc_images_tier_enterprise [EXTRACTED 0.90]
-- **Role-specific onboarding guides** — team_onboarding_guides_onboarding_product, team_onboarding_guides_onboarding_engineering, team_onboarding_guides_onboarding_design, team_onboarding_guides_onboarding_analytics, team_onboarding_guides_onboarding_data_engineering [EXTRACTED 0.90]
-- **Version history plan, RFC and workflow_versions table** — product_development_engineering_plans_prototyping_version_history, product_development_engineering_rfcs_prototyping_version_history_rfc, product_development_engineering_rfcs_prototyping_version_history_rfc_workflow_versions, product_development_engineering_plans_prototyping_version_history_workflow_versions [EXTRACTED 0.90]
-- **Volta Energy account documentation set** — product_development_product_customers_accounts_volta_energy_claude, product_development_product_customers_accounts_volta_energy_account_context, product_development_product_customers_accounts_volta_energy_calls_summaries_2026_03_13, product_development_product_customers_accounts_volta_energy_calls_summaries_2026_03_24, product_development_product_customers_accounts_volta_energy_calls_transcripts_2026_03_13, product_development_product_customers_accounts_volta_energy_calls_transcripts_2026_03_24 [EXTRACTED 0.90]
-- **Data engineering RFC and plan pairs for billing, domains, search, versions, marketplace** — product_development_data_engineering_rfcs_billing_credit_ledger_model_rfc, product_development_data_engineering_rfcs_deployment_domain_events_pipeline_rfc, product_development_data_engineering_rfcs_home_page_search_events_pipeline_rfc, product_development_data_engineering_rfcs_prototyping_version_snapshots_pipeline_rfc, product_development_data_engineering_rfcs_starter_templates_marketplace_analytics_rfc [EXTRACTED 0.90]
-- **Customer Onboarding Four Phases** — product_development_product_sales_enablement_customer_onboarding_guide_phase1_setup, product_development_product_sales_enablement_customer_onboarding_guide_phase2_configuration, product_development_product_sales_enablement_customer_onboarding_guide_phase3_training, product_development_product_sales_enablement_customer_onboarding_guide_phase4_golive [EXTRACTED 0.95]
-- **Dropbox Sign teardown document set** — product_development_product_competitive_research_competitors_dropbox_sign_claude, product_development_product_competitive_research_competitors_dropbox_sign_pricing, product_development_product_competitive_research_competitors_dropbox_sign_tldr [EXTRACTED 0.95]
-- **February 2026 quarterly objectives** — product_development_product_workflows_bi_weekly_update_reference_2026_02_11_okr1_extraction_quality, product_development_product_workflows_bi_weekly_update_reference_2026_02_11_okr2_enterprise_publishing, product_development_product_workflows_bi_weekly_update_reference_2026_02_11_okr3_platform_integrations [EXTRACTED 0.95]
-- **Ironclad teardown document set** — product_development_product_competitive_research_competitors_ironclad_claude, product_development_product_competitive_research_competitors_ironclad_pricing, product_development_product_competitive_research_competitors_ironclad_tldr [EXTRACTED 0.95]
-- **March 2026 sprint feature scope (version history, credit dashboard, custom domains)** — product_development_product_meetings_sprint_planning_docs_2026_03_10_sprint_planning_version_history, product_development_product_meetings_sprint_planning_docs_2026_03_10_sprint_planning_credit_usage_dashboard, product_development_product_meetings_sprint_planning_docs_2026_03_10_sprint_planning_custom_domains [EXTRACTED 0.95]
-- **Meeting types tracked in the meetings folder** — product_development_product_meetings_claude_team_bi_weekly, product_development_product_meetings_claude_standup, product_development_product_meetings_claude_sprint_planning [EXTRACTED 0.95]
-- **New Feature Intake six-step flow** — product_development_product_workflows_new_feature_intake_workflow_spec_step_capture_problem, product_development_product_workflows_new_feature_intake_workflow_spec_step_identify_evidence, product_development_product_workflows_new_feature_intake_workflow_spec_step_check_existing_entry, product_development_product_workflows_new_feature_intake_workflow_spec_step_draft_intent, product_development_product_workflows_new_feature_intake_workflow_spec_step_resolve_constraints, product_development_product_workflows_new_feature_intake_workflow_spec_step_create_prd [EXTRACTED 0.95]
-- **example_product core platform systems** — product_development_product_product_context_example_product_platform_overview_extraction_engine, product_development_product_product_context_example_product_platform_overview_publishing_pipeline, product_development_product_product_context_example_product_platform_overview_collaboration_layer, product_development_product_product_context_example_product_platform_overview_admin_console [EXTRACTED 0.95]
-- **Seven stages of the product loop** — reference_product_loop_stage_signals, reference_product_loop_stage_hypotheses, reference_product_loop_stage_validation, reference_product_loop_stage_prototyping, reference_product_loop_stage_prds, reference_product_loop_stage_engineering, reference_product_loop_stage_rollout [EXTRACTED 0.95]
-- **Canonical reference documents** — reference_metrics, reference_segments, reference_terminology, reference_status_definitions, reference_sla_policy, reference_decision_types [INFERRED 0.75]
-- **Enterprise compliance and collaboration blockers across pilot customers** — product_development_product_workflows_bi_weekly_update_reference_2026_02_11_sso_saml, product_development_product_workflows_bi_weekly_update_reference_2026_02_11_audit_logging, product_development_product_workflows_bi_weekly_update_reference_2026_02_11_team_workspaces, meridian_health_account, product_development_product_workflows_bi_weekly_update_reference_2026_02_11_cloudkitchen, product_development_product_workflows_bi_weekly_update_reference_2026_02_11_nexus_financial [INFERRED 0.80]
-- **Completed A/B experiments feeding analytics sweep** — exp_low_balance_warning, exp_one_click_deploy_cta, exp_prompt_suggestions [INFERRED 0.80]
-- **Version history, rollback and diff demand** — product_development_product_customers_accounts_acme_corp_calls_summaries_2026_03_18_rollback_incident, product_development_product_customers_accounts_acme_corp_calls_summaries_2026_03_18_version_diff_request, product_development_product_customers_accounts_novabridge_calls_summaries_2026_03_14_version_history [INFERRED 0.80]
-- **Credit usage analytics, ledger pipeline and dashboard stack** — product_development_analytics_metrics_billing_credit_usage_metrics, product_development_analytics_schemas_billing_credit_transactions, product_development_data_engineering_rfcs_billing_credit_ledger_model_rfc, product_development_data_engineering_plans_billing_credit_ledger_model, product_development_engineering_plans_billing_credit_usage_dashboard, product_development_analytics_investigations_billing_2026_03_10_credit_depletion_churn_analysis [INFERRED 0.85]
-- **Custom domains metrics, funnel investigation and events pipeline** — product_development_analytics_metrics_deployment_custom_domains_metrics, product_development_analytics_investigations_deployment_2026_03_18_custom_domain_adoption_funnel, product_development_analytics_playbooks_funnel_analysis, product_development_data_engineering_rfcs_deployment_domain_events_pipeline_rfc, product_development_data_engineering_plans_deployment_domain_events_pipeline, product_development_analytics_schemas_deployment_domain_certificates [INFERRED 0.85]
-- **Signal ingestion via signals.py into signals.csv** — signals_csv, handoff_publish_stage, analytics_to_signals, product_intelligence_agent [INFERRED 0.85]
+## Communities (233 total, 11 thin omitted)
 
-## Communities (76 total, 23 thin omitted)
+### Community 0 - "2026-03-18-custom-domain-adoption-funnel.md"
+Cohesion: 0.05
+Nodes (35): Background, Funnel Results, Impact Estimate, Investigation: Custom Domain Adoption Funnel Drop-off, Key Finding, Methodology, Next Steps, Question (+27 more)
 
-### Community 0 - "Product OS Architecture ADRs"
-Cohesion: 0.07
-Nodes (45): ADR 0001: Structured navigation over embeddings, ADR 0002: feature-index.yaml as join table, ADR 0003: Human approval for canonical writes, ADR 0004: One agent per session, ADR 0005: Opportunity and hypothesis layer (superseded), ADR 0006: Two-track PRD review, ADR 0007: TeamOSTemplate is the integration layer, ADR 0008: Hypothesis is the one discovery artifact (+37 more)
+### Community 1 - "one-click-deploy-rfc.md"
+Cohesion: 0.05
+Nodes (33): Alternatives Considered, Motivation, Proposed Design, RFC: One-Click Publish, Rollout Plan, Security Considerations, Summary, Goals and Success Criteria (+25 more)
 
-### Community 1 - "Version History Planning"
+### Community 2 - "Investigation: High Zero-Results Rate in Workflow & Template Search"
 Cohesion: 0.06
-Nodes (39): Version history plan, version-history-metrics, version-snapshots-pipeline plan, version-history-prd, project_versions analytics schema, Non-destructive restore flow, workflow_versions table (plan), Version History RFC (+31 more)
+Nodes (31): Appendix, Data Summary, Finding 1: 23% of all searches return zero results, Finding 2: Misspellings account for the largest share, Finding 3: Field/clause-level searches reveal an indexing gap, Finding 4: Zero-results sessions have lower retention, Finding 5: Recovery behavior is promising, Investigation: High Zero-Results Rate in Workflow & Template Search (+23 more)
 
-### Community 2 - "Feature Artifact Folders A"
+### Community 3 - "RFC: Community Marketplace"
+Cohesion: 0.06
+Nodes (35): Abuse Prevention, API Design, Browse templates by category, CategorySidebar, Data Access, Database Schema, Frontend Components, Full-text search (+27 more)
+
+### Community 4 - "version-history"
 Cohesion: 0.06
 Nodes (34): eng-rfc, figma, prd, queries, table-schemas, eng-plan, figma, prd (+26 more)
 
-### Community 3 - "Lovable and PandaDoc Pricing"
-Cohesion: 0.09
-Nodes (33): Lovable pricing page, PandaDoc competitor folder index, Screenshot: full Lovable pricing page, monthly view, with FAQ and footer, Screenshot: Lovable pricing tiers (Free $0, Pro $25, Business $50, Enterprise custom), cropped, Screenshot: full Lovable pricing page, 'yearly' view (Annual toggle appears off), Screenshot: Lovable pricing tiers, 'yearly' crop (Annual toggle appears off), Screenshot: Lovable Enterprise tier column (Custom, SCIM, audit logs), Screenshot: Lovable Free tier column ($0, 5 daily credits) (+25 more)
+### Community 5 - "AI-Native Product OS"
+Cohesion: 0.06
+Nodes (31): 1. Context is an operating system, not a document archive, 2. Progressive disclosure, 3. Feature-centered reassembly, 4. Naming conventions are part of retrieval architecture, 5. Define shared vocabulary once, 6. Preserve provenance, 7. Durable context and transient context should be separated, Agent behavior (+23 more)
 
-### Community 4 - "Custom Domains Analytics"
-Cohesion: 0.10
-Nodes (29): Investigation: Custom Domain Adoption Funnel Drop-off, Finding: DNS configuration step is largest drop-off, Custom Domains Metrics, Funnel Analysis Playbook, Schema: domain_certificates, dim_custom_domains (SCD Type 2), fact_domain_events, Domain Events Pipeline - Implementation Plan (+21 more)
+### Community 6 - "Credit Usage Dashboard - Product Requirements Document"
+Cohesion: 0.07
+Nodes (30): Acceptance Criteria, Business Opportunity, Credit Usage Dashboard - Product Requirements Document, Customer Requests, Design, Goals, Goals & Success Metrics, Launch Plan (+22 more)
 
-### Community 5 - "Community Marketplace Analytics"
-Cohesion: 0.09
-Nodes (28): Experiment: Personalized Template Recommendations vs Category Browse, Recommended for You algorithm (weights 0.4/0.3/0.2/0.1), Investigation: Template Fork-to-Publish Conversion, Document Template Marketplace Metrics, Schema: published_templates, Schema: template_forks, dim_published_templates, fact_template_forks (+20 more)
-
-### Community 6 - "Feature Artifact Folders B"
+### Community 7 - "credit-usage-dashboard"
 Cohesion: 0.07
 Nodes (29): billing, credit-usage-dashboard, referral-tracking, sso-integration, team-seat-management, bug-investigations, dashboards, data-eng-plan (+21 more)
 
-### Community 7 - "Credit Usage Analytics"
-Cohesion: 0.10
-Nodes (26): Execution Path (agent-direct vs engineering-mediated), Review Tier, Low-balance warning experiment results, Investigation: Credit Depletion and Churn, Credit Usage Dashboard PRD, Finding: depleted users churn 3.2x more within 14 days, Credit Usage Metrics, Schema: credit_transactions (+18 more)
+### Community 8 - "2026-02-11.md"
+Cohesion: 0.07
+Nodes (28): CloudKitchen, CloudKitchen: Pilot Exec Summary, Combined Business Impact, Cross-Customer Summary, Cross-Customer Summary: Meridian & CloudKitchen, Customer Calls: Jan 28 - Feb 11, Designs Complete (Ready for Engineering), Emerging Product Direction (+20 more)
 
-### Community 8 - "Global Search Analytics"
+### Community 9 - "README.md"
+Cohesion: 0.20
+Nodes (4): Consequences, Two-track PRD review: a Review Tier field, not a second approval gate, Capabilities, Decision Types
+
+### Community 10 - "Dropbox Sign — TL;DR"
+Cohesion: 0.08
+Nodes (21): Document Index, Dropbox Sign Competitive Teardown, Last Updated, Comparison, Dropbox Sign -- Pricing Analysis, Enterprise, Free Tier, Model (+13 more)
+
+### Community 11 - "one-click-deploy-prd.md"
 Cohesion: 0.09
-Nodes (26): Investigation: High Zero-Results Rate in Search, Recommendation R1: pg_trgm fuzzy matching fallback, Global Search (Cmd+K) Metrics, Schema: search_events, dim_search_results, fact_search_events, Search Events Data Pipeline - Plan, Project Search RFC (engineering) (+18 more)
+Nodes (21): Email Metadata, Getting Started, How it works, Introducing One-Click Publish, One-Click Publish - Launch Email, Subject: Your example_product workflows are one click from live, What our beta testers are saying, What's included (+13 more)
 
-### Community 9 - "Business Info and Personas"
-Cohesion: 0.10
-Nodes (26): example_product Labs Business Info, Key Metrics (March 2026), Pricing tiers (Free, Pro, Teams, Enterprise), Target Market, Jobs to Be Done & User Personas, JTBD 2: Stand up a client-facing intake process fast, JTBD 1: Get out of manual data entry, JTBD 3: Prove a new workflow before rolling it out (+18 more)
-
-### Community 10 - "Feature Artifact Folders C"
-Cohesion: 0.08
-Nodes (25): bug-investigations, dashboards, data-eng-plan, data-eng-rfc, eng-plan, eng-rfc, experiments, figma (+17 more)
-
-### Community 11 - "Customer Account Contexts"
-Cohesion: 0.08
-Nodes (25): Acme Corp account context, One-Click Publish (Acme P0 request / beta), Acme check-in summary 2026-03-18, Acme March 13 rollback incident (silently dropped 3 approval steps), Visual version diff request, Acme check-in transcript 2026-03-18, Acme Corp account index, Axiom Logistics account context (+17 more)
-
-### Community 12 - "Feature Artifact Folders D"
-Cohesion: 0.08
-Nodes (24): eng-plan, figma, tickets, home-page, activity-feed, project-search, prompt-suggestions, bug-investigations (+16 more)
-
-### Community 13 - "Axiom and Crestview Follow-ups"
+### Community 12 - "Project Search (Cmd+K) PRD"
 Cohesion: 0.09
-Nodes (24): Axiom QBR summary 2026-03-12, CargoWise customs/TMS integration request, API rate limiting at scale (500 calls/min vs 200 limit), Axiom follow-up summary 2026-03-24, Volta Energy account, Environment variable management UI with secure secrets, API usage monitoring dashboard (shipped Mar 20), Preview environments for staging (+16 more)
+Nodes (21): Business Opportunity, Customer Requests, Functional Requirements, Goals, Goals & Success Metrics, Guardrail Metrics, Launch Plan, Non-Functional Requirements (+13 more)
 
-### Community 14 - "AI Extraction Quality"
+### Community 13 - "customer-onboarding-guide.md"
 Cohesion: 0.10
-Nodes (21): Extraction Success Rate (ESR), AI Extraction v3 RFC, ai-gen-v3-prd, project-generations table, v3 staged cohort rollout (5%->25%->100%), Billing CONTEXT, Credit usage dashboard PRD, SSO PRD (+13 more)
+Nodes (20): 90-Day Success Plan Template, Checklist, Checklist, Checklist, Checklist, Configuration Session Agenda, Escalation Process, example_product - Customer Onboarding Guide (+12 more)
 
-### Community 15 - "Dropbox Sign and v0 Pricing"
-Cohesion: 0.14
-Nodes (21): Dropbox Sign Competitive Teardown (index), Dropbox Sign (lightweight e-signature, sign.dropbox.com), Screenshot: v0 Plans and Pricing page with tiers, model pricing and FAQ (monthly), Screenshot (cropped): v0 pricing tiers Free $0, Team $30, Business $100, Enterprise custom, Screenshot: v0 Plans and Pricing page with model pricing and FAQ (yearly capture), Screenshot (cropped): v0 pricing tiers Free/Team/Business/Enterprise (yearly capture), Screenshot: v0 Enterprise tier header (Custom Pricing), Screenshot: v0 Free tier header ($0/month) (+13 more)
+### Community 14 - "customers/CLAUDE.md"
+Cohesion: 0.19
+Nodes (6): example_product Dashboards, Doc Index, `feature-index.yaml` optional keys, Product Development, Design, Where to Find Design Assets
 
-### Community 16 - "Feature Artifact Folders E"
+### Community 15 - "Source files"
+Cohesion: 0.10
+Nodes (19): Agent 1: Vision & Market Problem (Sections 1-3) [model: opus], Agent 2: Competitor Deep Dives & Module Analysis (Sections 4-5) [model: opus], Agent 3: Feature Analysis & Pricing (Sections 6-8) [model: opus], Agent 4: Customer Research Synthesis (Section 9) [model: opus], Competitive research, Context, Customer evidence, Feature inventory (+11 more)
+
+### Community 16 - "AI-Native Product OS"
+Cohesion: 0.10
+Nodes (20): Adopting this on a real team, AI design decisions, AI-Native Product OS, Autonomous, Blocked, Demo, Evaluation, How each stage is implemented (+12 more)
+
+### Community 17 - "Steps"
 Cohesion: 0.11
-Nodes (19): bug-investigations, dashboards, data-eng-plan, data-eng-rfc, eng-plan, eng-rfc, experiments, figma (+11 more)
+Nodes (18): 10. Validate end-to-end pipeline, 1. Configure Fivetran connector for `credit_transactions`, 2. Create dbt staging model `stg_credit_transactions`, 3. Create dbt fact model `fact_credit_transactions`, 4. Create dbt seed `dim_subscription_plans`, 5. Backfill historical transactions, 6. Build balance integrity check, 7. Build metric models (+10 more)
 
-### Community 17 - "Feature Intake Workflow"
-Cohesion: 0.17
-Nodes (17): .claude/commands/customer-call.md, /prd command, hypothesis, read_first, extraction-quality, extraction-confidence-scoring, New Feature Intake Workflow (CLAUDE.md), New Feature Intake Workflow Spec (+9 more)
+### Community 18 - "Credit Ledger Data Model - Data Engineering RFC"
+Cohesion: 0.11
+Nodes (18): Balance Integrity Check, Credit Ledger Data Model - Data Engineering RFC, Credit utilization rate by tier (metrics dashboard), Daily credit usage by category (dashboard API), Data Model, Data Quality, dbt Models, dbt Tests (+10 more)
 
-### Community 18 - "Pilot Customers and OKRs"
-Cohesion: 0.16
-Nodes (18): Meridian Health, example_product Bi-Weekly Update (2026-02-11), Aether Logistics, Audit Logging, Clause & Field Block Library, CloudKitchen, Document Storage Export, Dropbox Sign (competitor) (+10 more)
+### Community 19 - "RFC: Search Events Data Pipeline"
+Cohesion: 0.11
+Nodes (18): Architecture, Backfill strategy, Data Pipeline, Data Quality & Validation, `dim_search_results`, `fact_search_events`, Key Queries, Migration & Backfill Plan (+10 more)
 
-### Community 19 - "Ironclad and Replit Pricing"
+### Community 20 - "Credit Usage Dashboard - Engineering RFC"
+Cohesion: 0.11
+Nodes (19): Credit Usage Dashboard - Engineering RFC, Filters, `GET /api/billing/usage`, `GET /api/billing/usage/by-workflow`, Key Queries, LowBalanceBanner Component (`src/components/billing/LowBalanceBanner.tsx`), Motivation, Phase 1: Database Schemas (+11 more)
+
+### Community 21 - "RFC: Global Search (Cmd+K)"
+Cohesion: 0.11
+Nodes (18): Date Range Filter, Filters, `GET /api/search`, Key Queries, Motivation, Phase 1: Database Schemas, Phase 2: API Layer, Phase 3: Frontend (+10 more)
+
+### Community 22 - "Next"
+Cohesion: 0.11
+Nodes (19): Agent-generated decision summaries, Already shipped, Automatic feature-index maintenance, Canonical-document validation, Capability adapters for Jira, Azure DevOps and a support desk, Codex-compatible instructions, Conflict detection across decisions, Hybrid retrieval for large, less-structured collections (+11 more)
+
+### Community 23 - "Step 3: Customer Updates"
+Cohesion: 0.11
+Nodes (17): 1. Identify customers with new calls, 2. Compare new data against existing sections, 3. Flag changes, 4. Present changes per customer, 5. Draft updates if approved, 6. Check cross-customer summary, 7. Write to output file, Add new (+9 more)
+
+### Community 24 - "Bi-Weekly Update Workflow Spec"
+Cohesion: 0.11
+Nodes (18): Ad-hoc requests, Bi-Weekly Update Workflow Spec, Changes every cycle, Conventions, Customer Categorization, Date Ranges, File Naming, Formatting (+10 more)
+
+### Community 25 - "Referral credits not granted after paid conversion"
+Cohesion: 0.12
+Nodes (16): Analysis, Appendix, Background, Cross-Validation, Data Examples, Executive Summary, Impact Scope, Infrastructure (+8 more)
+
+### Community 26 - "Credits deducted twice on automation run timeout/retry"
+Cohesion: 0.12
+Nodes (16): Analysis, Appendix, Background, Credits deducted twice on automation run timeout/retry, Cross-Validation, Data Examples, Executive Summary, Impact Scope (+8 more)
+
+### Community 27 - "Auto-renew failing silently for custom domain certs"
+Cohesion: 0.12
+Nodes (16): Analysis, Appendix, Auto-renew failing silently for custom domain certs, Background, Cross-Validation, Data Examples, Executive Summary, Impact Scope (+8 more)
+
+### Community 28 - "Smart field/clause suggestions returning 500 for users with >50 workflows"
+Cohesion: 0.12
+Nodes (16): Analysis, Appendix, Background, Cross-Validation, Data Examples, Executive Summary, Impact Scope, Infrastructure (+8 more)
+
+### Community 29 - "Team Workspaces - Product Requirements Document"
+Cohesion: 0.12
+Nodes (15): Alternatives Considered, Motivation, Proposed Design, Rollout Plan, Summary, Team Workspaces - Engineering RFC, Design, Launch Plan (+7 more)
+
+### Community 30 - "Password-protected preview links returning 403 instead of password gate"
+Cohesion: 0.12
+Nodes (15): Analysis, Appendix, Background, Cross-Validation, Data Examples, Executive Summary, Impact Scope, Infrastructure (+7 more)
+
+### Community 31 - "Workflow card thumbnails showing outdated preview screenshots"
+Cohesion: 0.12
+Nodes (15): Analysis, Appendix, Background, Cross-Validation, Data Examples, Executive Summary, Impact Scope, Infrastructure (+7 more)
+
+### Community 32 - "Collaborator cursors showing wrong position after AI field insertion"
+Cohesion: 0.12
+Nodes (15): Analysis, Appendix, Background, Collaborator cursors showing wrong position after AI field insertion, Cross-Validation, Data Examples, Executive Summary, Impact Scope (+7 more)
+
+### Community 33 - "Restoring old version drops saved clause/field blocks"
+Cohesion: 0.12
+Nodes (15): Analysis, Appendix, Background, Cross-Validation, Data Examples, Executive Summary, Impact Scope, Infrastructure (+7 more)
+
+### Community 34 - "Forked template missing branding assets from original"
+Cohesion: 0.12
+Nodes (15): Analysis, Appendix, Background, Cross-Validation, Data Examples, Executive Summary, Forked template missing branding assets from original, Impact Scope (+7 more)
+
+### Community 35 - "Template preview iframe blank on Safari"
+Cohesion: 0.12
+Nodes (15): Analysis, Appendix, Background, Cross-Validation, Data Examples, Executive Summary, Impact Scope, Infrastructure (+7 more)
+
+### Community 36 - "Experiment: Personalized vs Generic Smart Field/Clause Suggestions"
+Cohesion: 0.13
+Nodes (14): Appendix, Control: Generic Suggestions, Decision, Experiment: Personalized vs Generic Smart Field/Clause Suggestions, Hypothesis, Learnings, Primary Metrics, Query A: Primary metric calculation (+6 more)
+
+### Community 37 - "Community Marketplace PRD"
+Cohesion: 0.13
+Nodes (15): Business Opportunity, Community Marketplace PRD, Customer Requests, Functional Requirements, Goals, Non-Functional Requirements, Open Questions, Primary Goals (+7 more)
+
+### Community 38 - "Handoff: connect product-intelligence-agent to TeamOSTemplate"
 Cohesion: 0.14
-Nodes (17): Ironclad Competitive Teardown (index), Ironclad (contract lifecycle management platform, ironcladapp.com), Screenshot: Replit pricing page, monthly billing, with FAQ and footer, Screenshot (cropped): Replit pricing, monthly (Starter Free, Core $20, Pro $100, Enterprise custom), Screenshot: Replit Enterprise tier card (custom, SSO/SAML, VPC peering), Screenshot: Replit Starter (Free) tier card, Ironclad Pricing Analysis, Ironclad vs example_product pricing comparison (+9 more)
+Nodes (13): Acceptance criteria, Constraints from this repo's CLAUDE.md (unchanged), Context: what changed and why, Handoff: connect product-intelligence-agent to TeamOSTemplate, How to use this, R0. Merge the open P5 work first, R1. A `publish` stage, R2. Field mapping (+5 more)
 
-### Community 20 - "Version History Metrics"
-Cohesion: 0.18
-Nodes (15): Experiment: Version History Onboarding Tooltip, Version history onboarding tooltip (flag version_history_onboarding_tooltip), Investigation: Version Restore Abandonment, One-Click Publish Metrics, Automation Run Error Codes, Version History Metrics, Legacy vs current table naming (project/workflow, generation/automation run, deploy/publish), Schema: workflow_automation_runs (project_generations) (+7 more)
-
-### Community 21 - "Reference Definitions"
+### Community 39 - "Experiment: Personalized Template Recommendations vs Category Browse"
 Cohesion: 0.14
-Nodes (14): ADR 0003: Human approval for canonical writes, ADR 0006: Two-track PRD review, Reference (CLAUDE.md), ai-native-product-os.md, discovery-artifact-types.md, metrics.md, product-loop.md, segments.md (+6 more)
+Nodes (13): Decision, Experiment Design, Experiment: Personalized Template Recommendations vs Category Browse, Follow-Up Actions, Guardrail Metrics, Hypothesis, Interpretation, Primary Metric: Fork Rate (+5 more)
 
-### Community 22 - "Sprint Planning Decisions"
-Cohesion: 0.23
-Nodes (14): Sprint Planning Doc — March 10, 2026, Platform billing usage endpoint dependency, Credit Usage Dashboard (EXAMPLE_PRODUCT-1085/1086/1093/1098), Custom Domains (EXAMPLE_PRODUCT-1090), INFRA-412 Wildcard TLS cert provisioning, Version History MVP (EXAMPLE_PRODUCT-1071/1072/1095), Sprint Planning Summary — March 10, 2026, Decision: Credit dashboard uses hourly batch updates, not real-time (+6 more)
+### Community 40 - "Steps"
+Cohesion: 0.14
+Nodes (14): 1. Set up Snowpipe ingestion for raw tables, 2. Write dbt staging models, 3. Write dbt mart models, 4. Deploy dbt models to production, 5. Build Sigma dashboards, 6. Set up data quality monitoring, 7. Backfill historical data from internal template library, 8. Add Segment event tracking (+6 more)
 
-### Community 23 - "Metric Watch Config"
+### Community 41 - "Clause & Field Block Library - Product Requirements Document"
+Cohesion: 0.14
+Nodes (12): Clause & field block library, Overview, Steps, Clause & Field Block Library - Product Requirements Document, Design, Launch Plan, Overview, Problem Statement (+4 more)
+
+### Community 42 - "community-marketplace"
+Cohesion: 0.14
+Nodes (14): bug-investigations, dashboards, data-eng-plan, data-eng-rfc, eng-plan, eng-rfc, experiments, figma (+6 more)
+
+### Community 43 - "custom-domains"
+Cohesion: 0.14
+Nodes (14): bug-investigations, dashboards, data-eng-plan, data-eng-rfc, eng-plan, eng-rfc, experiments, figma (+6 more)
+
+### Community 44 - "project-search"
+Cohesion: 0.14
+Nodes (14): project-search, bug-investigations, dashboards, data-eng-plan, data-eng-rfc, eng-plan, eng-rfc, experiments (+6 more)
+
+### Community 45 - "PRDs"
+Cohesion: 0.14
+Nodes (14): Acceptance Criteria table, Creating New PRDs, Current PRDs, Execution Path, Hand-off, Header, Hypotheses in progress (no PRD yet), Naming Convention (+6 more)
+
+### Community 46 - "Bi-Weekly Update Workflow"
+Cohesion: 0.14
+Nodes (11): Bi-Weekly Update Workflow, File Naming, Output Format, Purpose, Steps Overview, What This Workflow Does, Doc Index, Workflows (+3 more)
+
+### Community 47 - "Step 1: Engineering Status"
+Cohesion: 0.14
+Nodes (13): 1. Pull completed tickets, 2. Map issues to OKR workstreams, 3. Generate draft status tables, 4. Present ticket summary to PM, 5. Ask for additional context, 6. Synthesize and draft, 7. Write to output file, Automated Part (+5 more)
+
+### Community 48 - "Step 2: Customer Call Synthesis"
+Cohesion: 0.14
+Nodes (13): 1. Find recent call summaries, 2. Categorize customers, 3. Extract from each call, 4. Draft sections, 5. Present customer overview table, 6. Present thematic analysis draft, 7. Write to output file, Automated Part (+5 more)
+
+### Community 49 - "Experiment Results: Low-Balance Warning Banner"
+Cohesion: 0.15
+Nodes (13): Banner Engagement, By Subscription Tier, By Usage Intensity, Credit Pacing Behavior, Data Sources, Decision, Experiment Results: Low-Balance Warning Banner, Hypothesis (+5 more)
+
+### Community 50 - "Investigation: Template Fork-to-Publish Conversion"
+Cohesion: 0.15
+Nodes (13): Context, Finding 1: Forked templates publish at 41% vs 28% for blank workflows, Finding 2: Publish rate varies by template category, Finding 3: Customization correlates with higher publish rates, Finding 4: Time-to-publish is faster for template forks, Implications, Investigation: Template Fork-to-Publish Conversion, Key Findings (+5 more)
+
+### Community 51 - "metrics"
 Cohesion: 0.15
 Nodes (12): metrics, cadence, id, name, rules, snapshot, target, target_source (+4 more)
 
-### Community 24 - "Collaboration and Workspaces"
-Cohesion: 0.18
-Nodes (11): Acme Corp call summaries, Team Workspaces GA launch (Feb 28), Clause & Field Block Library PRD, Component library engineering plan, reference/metrics.md (Time-to-Publish target), Clause & Field Block Library feature, Team Workspaces PRD, Workspaces RFC (+3 more)
+### Community 52 - "custom-domains-rfc.md"
+Cohesion: 0.15
+Nodes (12): `custom_domains`, Database Schema, `domain_certificates`, Key Queries, Motivation, Phase 1: Domain Registration and DNS Verification, Phase 2: Automatic SSL Provisioning, Phase 3: Edge Routing and Serving (+4 more)
 
-### Community 25 - "Bi-Weekly Review March 4"
-Cohesion: 0.24
-Nodes (11): Bi-Weekly Product Review — March 4, 2026, One-Click Publish RFC, Meridian Health account context, Enterprise pipeline (Meridian Health, NovaTech), Extraction latency regression (extract-3.2, P95 7.5s to 11s), One-Click Publish beta readiness (March 24 target), Bi-Weekly Review Summaries (rolling), Decision: Inference optimization sprint with model-selector fallback (+3 more)
+### Community 53 - "RFC: Version History"
+Cohesion: 0.15
+Nodes (13): `GET /api/workflows/:id/versions`, `GET /api/workflows/:id/versions/:v1/diff/:v2`, Key Queries, Motivation, Phase 1: Database, Phase 2: API, `POST /api/workflows/:id/versions/:versionId/restore`, Proposed Design (+5 more)
 
-### Community 26 - "Customer Onboarding Process"
-Cohesion: 0.24
-Nodes (11): Processes Index, Customer Onboarding Checklist, Onboarding stages: pre-onboarding, kickoff, setup, enablement, health check, ongoing, example_product Customer Onboarding Guide, 90-Day Success Plan Template, architecture.yaml customer configuration, Onboarding Escalation Process, Phase 1: Setup (Days 1-2) (+3 more)
+### Community 54 - "calls/summaries/2026-03-10.md"
+Cohesion: 0.15
+Nodes (12): 1. Extraction Quality (Positive), 2. Publishing Friction (Pain Point - High Priority), 3. Team Collaboration (Pain Point - Medium Priority), 4. Enterprise Readiness (Forward-Looking), Acme Corp - Customer Call Summary, Action Items, Call Metadata, Company Context (+4 more)
 
-### Community 27 - "Meetings and SSO"
+### Community 55 - "Crestview Financial — Call Summary"
+Cohesion: 0.15
+Nodes (12): 1. SSO/SAML Rollout Timeline (Pain Point — P0), 2. Audit Log Gaps (Pain Point — P0), 3. Data Residency & Compliance Roadmap (Pain Point — P1), 4. Internal Workflow Adoption (Positive), Action Items, Call Metadata, Company Context, Crestview Financial — Call Summary (+4 more)
+
+### Community 56 - "Helix Robotics — Call Summary"
+Cohesion: 0.15
+Nodes (12): 1. Real-Time Collaboration Prototype Demo (Positive — P0), 2. Cursor Visibility and Presence UX (Feedback — P1), 3. Conflict Resolution for Simultaneous Edits (Feedback — P1), 4. Portal Branding Sync (Feature Request — P2), Action Items, Call Metadata, Company Context, Feature Requests (+4 more)
+
+### Community 57 - "Meridian Health — Call Summary"
+Cohesion: 0.15
+Nodes (12): 1. Intake Workflow Acceleration (Positive), 2. HIPAA Audit Trail Requirements (Pain Point — P0), 3. Webhook Reliability for EHR Integration (Pain Point — P0), 4. BAA and Environment Isolation (Pain Point — P1), Action Items, Call Metadata, Company Context, Feature Requests (+4 more)
+
+### Community 58 - "NovaBridge — Call Summary"
+Cohesion: 0.15
+Nodes (12): 1. Multi-Step Workflow Reliability (Pain Point — P0), 2. Onboarding Documentation Gaps (Pain Point — P1), 3. Workflow Version History (Pain Point — P1), 4. Vision for Multi-Document Workflows (Positive), Action Items, Call Metadata, Company Context, Feature Requests (+4 more)
+
+### Community 59 - "Pinnacle Media — Call Summary"
+Cohesion: 0.15
+Nodes (12): 1. Contract Template Import Gap (Pain Point — P0), 2. Performance at Scale (Pain Point — P0), 3. Template Flexibility for Media Use Cases (Pain Point — P1), 4. Extraction and Publishing Quality (Positive), Action Items, Call Metadata, Company Context, Feature Requests (+4 more)
+
+### Community 60 - "Version History PRD"
+Cohesion: 0.15
+Nodes (13): Business Opportunity, Core user stories, Customer Requests, Functional Requirements, Goals, Non-Functional Requirements, Open Questions, Problem Statement (+5 more)
+
+### Community 61 - "community-marketplace.md"
+Cohesion: 0.21
+Nodes (6): Alerts, Community Marketplace - Dashboard Links, Dashboards, Community marketplace, Overview, Steps
+
+### Community 62 - "Experiment: Version History Onboarding Tooltip"
+Cohesion: 0.17
+Nodes (11): Analysis, Decision, Experiment: Version History Onboarding Tooltip, Follow-Up, Guardrail Metrics, Hypothesis, Primary Metric, Secondary Metrics (+3 more)
+
+### Community 63 - "Credit Usage Metrics"
+Cohesion: 0.17
+Nodes (12): Average Credits per Automation Run, Credit Depletion Rate by Tier, Credit-to-Upgrade Rate, Credit Usage Metrics, Credit Utilization Rate, Dashboard Links, Data Sources, Primary Metrics (+4 more)
+
+### Community 64 - "domain-events-pipeline-rfc.md"
+Cohesion: 0.17
+Nodes (11): Data Quality, Database Schema, `dim_custom_domains`, `fact_domain_events`, Motivation, Pipeline Architecture, Proposed Design, RFC: Domain Events Pipeline (+3 more)
+
+### Community 65 - "Adobe Acrobat Sign — Pricing Analysis"
+Cohesion: 0.17
+Nodes (9): Adobe Acrobat Sign — Competitor Teardown, Context, Doc Index, Adobe Acrobat Sign — Pricing Analysis, Comparison to example_product, Enterprise, Free Tier, Pricing Model (+1 more)
+
+### Community 66 - "Competitive Feature Matrix"
+Cohesion: 0.17
+Nodes (11): Collaboration, Competitive Feature Matrix, Customization, Enterprise Features, Extraction Quality, How to Read This Matrix, Integrations, Next Steps (+3 more)
+
+### Community 67 - "Conga — Pricing Analysis"
+Cohesion: 0.17
+Nodes (9): Conga, Document Index, Status, Comparison to example_product, Conga — Pricing Analysis, Enterprise, Free Tier, Pricing Model (+1 more)
+
+### Community 68 - "Ironclad -- Pricing Analysis"
+Cohesion: 0.17
+Nodes (9): Document Index, Ironclad Competitive Teardown, Last Updated, Comparison, Enterprise, Free Tier, Ironclad -- Pricing Analysis, Model (+1 more)
+
+### Community 69 - "Acme Corp — Call Summary"
+Cohesion: 0.17
+Nodes (11): 1. Version Rollback Reliability (Pain Point — P0), 2. Version Diff Visibility (Pain Point — P1), 3. One-Click Publish Beta Progress (Positive — P1), Acme Corp — Call Summary, Action Items, Call Metadata, Company Context, Feature Requests (+3 more)
+
+### Community 70 - "Axiom Logistics — Call Summary"
+Cohesion: 0.17
+Nodes (11): 1. API Rate Limiting at Scale (Pain Point — P0), 2. Customs Filing Integration Gaps (Pain Point — P0), 3. Extraction Quality for Complex Documents (Positive), Action Items, Axiom Logistics — Call Summary, Call Metadata, Company Context, Feature Requests (+3 more)
+
+### Community 71 - "Axiom Logistics — Call Summary"
+Cohesion: 0.17
+Nodes (11): 1. Rate Limiting Resolution (Positive — Resolved), 2. Preview Environments for Staging (Pain Point — P1), 3. Environment Variable Management (Pain Point — P1), Action Items, Axiom Logistics — Call Summary, Call Metadata, Company Context, Feature Requests (+3 more)
+
+### Community 72 - "Helix Robotics — Call Summary"
+Cohesion: 0.17
+Nodes (11): 1. Real-Time Collaboration (Pain Point — P0), 2. Serialized Editing Workflow (Pain Point — P1), 3. Native ERP Integration (Feature Request — P1), Action Items, Call Metadata, Company Context, Feature Requests, Follow-Up Notes (+3 more)
+
+### Community 73 - "Volta Energy — Call Summary"
+Cohesion: 0.17
+Nodes (11): 1. Inline Field Mapping Breaks on Nested Forms (Pain Point — P1), 2. Site/Environment Variable Management for Multi-Site Publishing (Pain Point — P1), 3. Team Workspace Templates (Nice-to-Have — P2), Action Items, Call Metadata, Company Context, Feature Requests, Follow-Up Notes (+3 more)
+
+### Community 74 - "Volta Energy — Call Summary"
+Cohesion: 0.17
+Nodes (11): 1. Work Order Iteration Progress (Positive), 2. Data Export to CSV/PDF (Pain Point — P0 for Expansion), 3. New Team Expansion Signal (Positive — Expansion), Action Items, Call Metadata, Company Context, Feature Requests, Follow-Up Notes (+3 more)
+
+### Community 75 - "Updates"
+Cohesion: 0.17
+Nodes (11): Blockers to Discuss, Casey Nguyen (Analytics), Daily Standup — March 21, 2026, FYIs, Hannah Stulberg (PM), Jordan Kim (Engineering), Morgan Wu (Engineering), Riley Patel (Engineering) (+3 more)
+
+### Community 76 - "Updates"
+Cohesion: 0.17
+Nodes (11): Action Items, Casey Nguyen (Analytics), Hannah Stulberg (PM), Jordan Kim (Engineering), Key Blockers, Morgan Wu (Engineering), Riley Patel (Engineering), Sam Chen (Engineering) (+3 more)
+
+### Community 77 - "Jobs to Be Done"
+Cohesion: 0.17
+Nodes (11): Enterprise Compliance Lead - "Architect Alex", example_product - Jobs to Be Done & User Personas, Jobs to Be Done, JTBD 1: Get out of manual data entry, JTBD 2: Stand up a client-facing intake process fast, JTBD 3: Prove a new workflow before rolling it out, JTBD 4: Standardize document handling across teams, Ops/Product Lead - "PM Parker" (+3 more)
+
+### Community 78 - "Process"
+Cohesion: 0.17
+Nodes (11): 1. Read the compiled output file, 2. Locate the target Google Doc, 3. Prepare the content for Google Docs, 4. Push to Google Doc, 5. Apply formatting, 6. Share link, Error Handling, Goal (+3 more)
+
+### Community 79 - "Onboarding: General"
+Cohesion: 0.17
+Nodes (12): Environment Setup, First Tasks, Function-Specific Tools, Key Documents, Onboarding: General, Org Chart, People to Meet, Repos (+4 more)
+
+### Community 80 - "metrics.md"
 Cohesion: 0.20
-Nodes (10): Meetings Index, Meeting Docs Naming Convention (YYYY-MM-DD-name-topic), Sprint Planning Meeting (biweekly), Standup Meeting (daily), Team Bi-Weekly Meeting (biweekly), Daily Standup Template — March 21, 2026, Bi-Weekly Review — February 18, 2026, Analytics CLAUDE.md (+2 more)
+Nodes (3): Context Map, Contexts, Metrics
 
-### Community 28 - "Bi-Weekly Update Workflow"
-Cohesion: 0.29
-Nodes (10): Bi-Weekly Update Workflow, Step 1: Engineering Status, Three OKR objectives (Extraction Quality, Enterprise & Publishing, Platform & Integrations), Step 2: Customer Call Synthesis, Step 3: Customer Updates, Active pilot customers (Meridian Health, CloudKitchen, Nexus Financial, Aether Logistics), Step 4: Push to Google Doc, Step 5: Review & Finalization (+2 more)
+### Community 81 - "AI-native product OS: version-controlled context that humans and agents both work from"
+Cohesion: 0.18
+Nodes (10): Abstract, Agenda, AI-native product OS: version-controlled context that humans and agents both work from, Key takeaways, Licence, Logistics, Short (about 50 words), Speaker bio (+2 more)
 
-### Community 29 - "Volta Energy Account"
+### Community 82 - "one-click-deploy-cta-03-15-2026-experiment-results.md"
+Cohesion: 0.18
+Nodes (10): Analysis, Decision, Experiment: "Publish to your domain" CTA vs. Generic "Publish" Button, Follow-up, Hypothesis, Results, Segmentation, Setup (+2 more)
+
+### Community 83 - "version-history.md"
+Cohesion: 0.24
+Nodes (6): Overview, Steps, Version Snapshots Pipeline - Implementation Plan, Overview, Steps, Version history
+
+### Community 84 - "RFC: Version Snapshots Data Pipeline"
+Cohesion: 0.18
+Nodes (11): Data Quality Checks, Dimension Table: `dim_workflow_versions`, Fact Table: `fact_version_events`, Motivation, Pipeline Architecture, Proposed Design, RFC: Version Snapshots Data Pipeline, Rollout Plan (+3 more)
+
+### Community 85 - "RFC: Community Marketplace Analytics Data Models"
+Cohesion: 0.18
+Nodes (11): Data Flow, Data Quality Checks, dbt Tests, `dim_published_templates`, `fact_template_forks`, Motivation, RFC: Community Marketplace Analytics Data Models, Rollout (+3 more)
+
+### Community 86 - "DocuSign — Pricing Model and Tiers"
+Cohesion: 0.18
+Nodes (10): Comparison to example_product, DocuSign — Pricing Model and Tiers, Enterprise Pricing, Free Tier Limits, Monthly Pricing, Pricing Model, Screenshots, Tier Details (+2 more)
+
+### Community 87 - "PandaDoc — Pricing Model and Tiers"
+Cohesion: 0.18
+Nodes (10): Comparison to example_product, Enterprise Pricing, Free Tier Limits, Monthly Pricing, PandaDoc — Pricing Model and Tiers, Pricing Model, Screenshots, Tier Details (+2 more)
+
+### Community 88 - "Acme Corp - Account Context"
+Cohesion: 0.18
+Nodes (9): Acme Corp - Account Context, Goals and Success Criteria, Notable Quotes, Open Risks and Blockers, Relationship Context, What They Use example_product For, Account Resources, Acme Corp (+1 more)
+
+### Community 89 - "Axiom Logistics - Account Context"
+Cohesion: 0.18
+Nodes (9): Axiom Logistics - Account Context, Goals and Success Criteria, Notable Quotes, Open Risks and Blockers, Relationship Context, What They Use example_product For, Account Resources, Axiom Logistics (+1 more)
+
+### Community 90 - "Crestview Financial - Account Context"
+Cohesion: 0.18
+Nodes (9): Crestview Financial - Account Context, Goals and Success Criteria, Notable Quotes, Open Risks and Blockers, Relationship Context, What They Use example_product For, Account Resources, Crestview Financial (+1 more)
+
+### Community 91 - "Helix Robotics - Account Context"
+Cohesion: 0.18
+Nodes (9): Goals and Success Criteria, Helix Robotics - Account Context, Notable Quotes, Open Risks and Blockers, Relationship Context, What They Use example_product For, Account Resources, Helix Robotics (+1 more)
+
+### Community 92 - "NovaBridge - Account Context"
+Cohesion: 0.18
+Nodes (9): Goals and Success Criteria, Notable Quotes, NovaBridge - Account Context, Open Risks and Blockers, Relationship Context, What They Use example_product For, Account Resources, Key Contacts (+1 more)
+
+### Community 93 - "Pinnacle Media - Account Context"
+Cohesion: 0.18
+Nodes (9): Goals and Success Criteria, Notable Quotes, Open Risks and Blockers, Pinnacle Media - Account Context, Relationship Context, What They Use example_product For, Account Resources, Key Contacts (+1 more)
+
+### Community 94 - "Stackline - Account Context"
+Cohesion: 0.18
+Nodes (9): Goals and Success Criteria, Notable Quotes, Open Risks and Blockers, Relationship Context, Stackline - Account Context, What They Use example_product For, Account Resources, Key Contacts (+1 more)
+
+### Community 95 - "Volta Energy - Account Context"
+Cohesion: 0.18
+Nodes (9): Goals and Success Criteria, Notable Quotes, Open Risks and Blockers, Relationship Context, Volta Energy - Account Context, What They Use example_product For, Account Resources, Key Contacts (+1 more)
+
+### Community 96 - "New Feature Intake Workflow Spec"
+Cohesion: 0.18
+Nodes (10): Conventions, New Feature Intake Workflow Spec, Overview, Process Flow, Step 1: Capture the Problem, Step 2: Identify Supporting Evidence, Step 3: Check for an Existing Entry, Step 4: Draft Intent (+2 more)
+
+### Community 97 - "Onboarding: Analytics"
+Cohesion: 0.18
+Nodes (11): Environment Setup, First Tasks, Function-Specific Tools, Key Documents, Onboarding: Analytics, Org Chart, People to Meet, Repos (+3 more)
+
+### Community 98 - "Onboarding: Data Engineering"
+Cohesion: 0.18
+Nodes (11): Environment Setup, First Tasks, Function-Specific Tools, Key Documents, Onboarding: Data Engineering, Org Chart, People to Meet, Repos (+3 more)
+
+### Community 99 - "Onboarding: Design"
+Cohesion: 0.18
+Nodes (11): Environment Setup, First Tasks, Function-Specific Tools, Key Documents, Onboarding: Design, Org Chart, People to Meet, Repos (+3 more)
+
+### Community 100 - "Onboarding: Engineering"
+Cohesion: 0.18
+Nodes (11): Environment Setup, First Tasks, Function-Specific Tools, Key Documents, Onboarding: Engineering, Org Chart, People to Meet, Repos (+3 more)
+
+### Community 101 - "Onboarding: Product"
+Cohesion: 0.18
+Nodes (11): Environment Setup, First Tasks, Function-Specific Tools, Key Documents, Onboarding: Product, Org Chart, People to Meet, Repos (+3 more)
+
+### Community 102 - "Agent skills"
+Cohesion: 0.20
+Nodes (10): Agent skills, Doc Index, Domain docs, example_product, Issue tracker, Papercuts, PRD hand-off, Skill gaps (+2 more)
+
+### Community 103 - "Introducing this practice on a product already in development"
+Cohesion: 0.20
+Nodes (10): 1. Audit before you move anything, 2. Start with `reference/` — highest leverage, lowest disruption, 3. Stand up the root `CLAUDE.md` pointing at what already exists, 4. Migrate one function at a time, 5. Build `feature-index.yaml` around what's active now, not the full backlog, 6. Turn on the deterministic checks as soon as there's something to check, 7. Introduce the human-approval boundary before opening writes up broadly, 8. Prove it before mandating it (+2 more)
+
+### Community 104 - "Investigation: Do Users Who Restore Versions Continue Working or Abandon?"
+Cohesion: 0.20
+Nodes (10): Breakdown by action after restore, Breakdown by user tier, Context, Findings, Investigation: Do Users Who Restore Versions Continue Working or Abandon?, Methodology, Query, Question (+2 more)
+
+### Community 105 - "Domain Events Pipeline - Implementation Plan"
+Cohesion: 0.20
+Nodes (8): Dependencies, Domain Events Pipeline - Implementation Plan, Overview, Risks, Timeline, Custom Domains, Overview, Steps
+
+### Community 106 - "feature-index.yaml"
+Cohesion: 0.20
+Nodes (9): deployment, preview-environments, hypothesis, read_first, extraction-quality, extraction-confidence-scoring, eng-plan, figma (+1 more)
+
+### Community 107 - "prompt-suggestions"
+Cohesion: 0.20
+Nodes (10): eng-plan, figma, tickets, home-page, activity-feed, prompt-suggestions, eng-plan, figma (+2 more)
+
+### Community 108 - "Process"
+Cohesion: 0.20
+Nodes (9): 1. Read back the full file, 2. Ask for revisions, 3. Final review checklist, 4. Sign-off, 5. Post-meeting: save transcript, Goal, Notes, Process (+1 more)
+
+### Community 109 - "terminology.md"
+Cohesion: 0.20
+Nodes (7): Account Segments, Customer Lifecycle Stage, Customer Segments & Lifecycle Stages, example_product Labs Terminology, example_product Product Terminology, Product Loop Terminology, Terminology
+
+### Community 110 - "Installing this practice on a new product"
 Cohesion: 0.22
-Nodes (9): Axiom, Improved inline field mapping for nested forms, Site/environment variable management, Volta Energy Account Context, Volta Call Summary 2026-03-13, Volta Call Transcript 2026-03-13, Volta Energy Account Index, Volta Energy (+1 more)
+Nodes (9): 1. Copy the skeleton, 2. Rewrite the root `CLAUDE.md`, 3. Write `reference/` before anything else, 4. Adapt the function × product-area matrix, 5. Wire up the deterministic checks, 6. Set up the agent tooling, 7. Socialize it, Done when (+1 more)
 
-### Community 30 - "Credit Transactions Schema"
+### Community 111 - "credit_transactions"
 Cohesion: 0.22
 Nodes (9): database, description, owner, refresh, schema, schema_doc, upstream, used_by (+1 more)
 
-### Community 31 - "Domain Certificates Schema"
+### Community 112 - "domain_certificates"
 Cohesion: 0.22
 Nodes (9): database, description, owner, refresh, schema, schema_doc, upstream, used_by (+1 more)
 
-### Community 32 - "Project Generations Schema"
+### Community 113 - "project_generations"
 Cohesion: 0.22
 Nodes (9): database, description, owner, refresh, schema, schema_doc, upstream, used_by (+1 more)
 
-### Community 33 - "Project Versions Schema"
+### Community 114 - "project_versions"
 Cohesion: 0.22
 Nodes (9): database, description, owner, refresh, schema, schema_doc, upstream, used_by (+1 more)
 
-### Community 34 - "Published Templates Schema"
+### Community 115 - "published_templates"
 Cohesion: 0.22
 Nodes (9): database, description, owner, refresh, schema, schema_doc, upstream, used_by (+1 more)
 
-### Community 35 - "Search Events Schema"
+### Community 116 - "search_events"
 Cohesion: 0.22
 Nodes (9): database, description, owner, refresh, schema, schema_doc, upstream, used_by (+1 more)
 
-### Community 36 - "Template Forks Schema"
+### Community 117 - "template_forks"
 Cohesion: 0.22
 Nodes (9): template_forks, database, description, owner, refresh, schema, schema_doc, upstream (+1 more)
 
-### Community 37 - "Platform and Publishing Context"
-Cohesion: 0.22
-Nodes (9): Launch Emails Index, one-click-deploy-launch.md, One-Click Publish (Q1 flagship feature), Product Context Index, example_product Labs integration points (Developer Console, CLI, Cloud), example_product Platform Overview, Admin Console (users, billing, SSO, audit logs, usage analytics), Publishing Pipeline (One-Click Publish, custom domains, previews) (+1 more)
+### Community 118 - "2026-03-10-credit-depletion-churn-analysis.md"
+Cohesion: 0.25
+Nodes (5): Columns, Common Joins, DESCRIBE TABLE: `analytics.example_product.credit_transactions`, Indexes, Notes
 
-### Community 38 - "Deployments Schema"
+### Community 119 - "Schema: `analytics.example_product.workflow_versions`"
+Cohesion: 0.25
+Nodes (5): Columns, Common Joins, Indexes & Clustering, Notes, Schema: `analytics.example_product.workflow_versions`
+
+### Community 120 - "Schema: `analytics.example_product.template_forks`"
+Cohesion: 0.25
+Nodes (5): Columns, Common Joins, Indexes & Clustering, Notes, Schema: `analytics.example_product.template_forks`
+
+### Community 121 - "Steps"
+Cohesion: 0.22
+Nodes (9): 1. Instrument Segment tracking calls in backend services, 2. Add Fivetran incremental sync for `custom_domains` and `domain_certificates`, 3. Build dbt staging model, 4. Build `fact_domain_events` model, 5. Build `dim_custom_domains` SCD Type 2 model, 6. Backfill historical events, 7. Connect dashboards, 8. Documentation and handoff (+1 more)
+
+### Community 122 - "DocuSign — TL;DR"
+Cohesion: 0.22
+Nodes (8): Bottom Line, DocuSign — TL;DR, example_product Differentiation, ICP Overlap, Key Strengths, Key Weaknesses, Overview, Pricing
+
+### Community 123 - "PandaDoc — TL;DR"
+Cohesion: 0.22
+Nodes (8): Bottom Line, example_product Differentiation, ICP Overlap, Key Strengths, Key Weaknesses, Overview, PandaDoc — TL;DR, Pricing
+
+### Community 124 - "Sprint Planning — March 10, 2026"
+Cohesion: 0.22
+Nodes (8): Carry-over from Last Sprint, Must-have (P0), Proposed Scope, Questions to Resolve, Risks & Dependencies, Should-have (P1), Sprint Goals, Sprint Planning — March 10, 2026
+
+### Community 125 - "AI Extraction v3 - Product Requirements Document"
+Cohesion: 0.22
+Nodes (9): AI Extraction v3 - Product Requirements Document, Design, Launch Plan, Overview, Problem Statement, Requirements, Sources, Technical Considerations (+1 more)
+
+### Community 126 - "custom-domains-prd.md"
+Cohesion: 0.22
+Nodes (8): Business Opportunity, Custom Domains PRD, Customer Requests, Functional Requirements, Goals, Non-Functional Requirements, Requirements, Why Now
+
+### Community 127 - "SSO Integration - Product Requirements Document"
+Cohesion: 0.22
+Nodes (9): Design, Launch Plan, Overview, Problem Statement, Requirements, Sources, SSO Integration - Product Requirements Document, Technical Considerations (+1 more)
+
+### Community 128 - "example_product-platform-overview.md"
+Cohesion: 0.22
+Nodes (8): Admin Console, AI Extraction Engine, Collaboration Layer, Core Systems, example_product Platform Overview, Publishing Pipeline, Tech Stack, What example_product Does
+
+### Community 129 - "platform-vision.md"
+Cohesion: 0.22
+Nodes (8): 3-Year Roadmap, Competitive Positioning, example_product Platform Vision, Executive Summary, Market Context, Product Vision, Strategic Pillars, Success Metrics
+
+### Community 130 - "Privacy in tools that analyse AI coding-agent session logs"
+Cohesion: 0.25
+Nodes (7): 1. Short answer, 2. Tool survey, 3. Patterns worth copying, 4. Anti-patterns, 5. Implications for our design, 6. Sources, Privacy in tools that analyse AI coding-agent session logs
+
+### Community 131 - "deployments"
 Cohesion: 0.25
 Nodes (8): database, description, owner, refresh, schema, upstream, used_by, deployments
 
-### Community 39 - "Organizations Schema"
+### Community 132 - "organizations"
 Cohesion: 0.25
 Nodes (8): database, description, owner, refresh, schema, upstream, used_by, organizations
 
-### Community 40 - "Projects Schema"
+### Community 133 - "projects"
 Cohesion: 0.25
 Nodes (8): database, description, owner, refresh, schema, upstream, used_by, projects
 
-### Community 41 - "Subscriptions Schema"
+### Community 134 - "subscriptions"
 Cohesion: 0.25
 Nodes (8): database, description, owner, refresh, schema, upstream, used_by, subscriptions
 
-### Community 42 - "Users Schema"
+### Community 135 - "users"
 Cohesion: 0.25
 Nodes (8): users, database, description, owner, refresh, schema, upstream, used_by
 
-### Community 43 - "Team Onboarding Guides"
-Cohesion: 0.52
-Nodes (7): Team (CLAUDE.md), Onboarding: Analytics, Onboarding: Data Engineering, Onboarding: Design, Onboarding: Engineering, Onboarding: General, Onboarding: Product
+### Community 136 - "Investigation: Do Users Who Hit 0 Credits Churn More?"
+Cohesion: 0.25
+Nodes (8): Background, Data Sources, Investigation: Do Users Who Hit 0 Credits Churn More?, Methodology, Question, Recommendations, Related, Related Resources
 
-### Community 44 - "Credit Usage Dashboard Plan"
-Cohesion: 0.47
-Nodes (6): Credit Usage Dashboard RFC, credit_transactions table, credit-usage-dashboard plan, credit-usage-dashboard-prd, GET /api/billing/usage endpoints, UsageDashboard page and billing components
+### Community 137 - "one-click-deploy-metrics.md"
+Cohesion: 0.25
+Nodes (6): Dashboard Links, Data Sources, One-Click Publish - Metrics Definition, Primary Metrics, Related Queries, Secondary Metrics
 
-### Community 45 - "Community Marketplace Feature"
+### Community 138 - "project-generations.md"
+Cohesion: 0.25
+Nodes (6): Automation Run Error Codes, Columns, Common Joins, Indexes & Clustering, Notes, Schema: `analytics.example_product.workflow_automation_runs`
+
+### Community 139 - "Document Template Marketplace - Metrics Definition"
+Cohesion: 0.25
+Nodes (8): Dashboard Links, Data Sources, Document Template Marketplace - Metrics Definition, Guardrail Metrics, Primary Metrics, Related Investigations, Related Queries, Secondary Metrics
+
+### Community 140 - "Engineering"
+Cohesion: 0.25
+Nodes (6): Engineering, Folders, Naming Conventions, Product Areas, Status, Status Definitions
+
+### Community 141 - "Frontend"
+Cohesion: 0.25
+Nodes (8): Cloudflare Tab, DNS Instructions Component, DomainSettings Panel, Frontend, GoDaddy Tab, Namecheap Tab, Remove Confirmation, Status Indicators
+
+### Community 142 - "Adobe Acrobat Sign — TL;DR"
+Cohesion: 0.25
+Nodes (8): Adobe Acrobat Sign — TL;DR, Bottom Line, example_product Differentiation, ICP Overlap, Key Strengths, Key Weaknesses, Overview, Pricing
+
+### Community 143 - "Conga — TL;DR"
+Cohesion: 0.25
+Nodes (8): Bottom Line, Conga — TL;DR, example_product Differentiation, ICP Overlap, Key Strengths, Key Weaknesses, Overview, Pricing
+
+### Community 144 - "Ironclad — TL;DR"
+Cohesion: 0.25
+Nodes (8): Bottom Line, example_product Differentiation, ICP Overlap, Ironclad — TL;DR, Key Strengths, Key Weaknesses, Overview, Pricing
+
+### Community 145 - "Axiom Logistics — Call Transcript (Abbreviated)"
+Cohesion: 0.25
+Nodes (7): API Rate Limiting Discussion (5:30 - 18:45), Axiom Logistics — Call Transcript (Abbreviated), CargoWise Integration (18:45 - 32:00), Extraction Quality & Positive Feedback (32:00 - 37:15), Opening & Account Review (0:00 - 5:30), Webhook & Compliance Requests (37:15 - 42:00), Wrap-Up & Next Steps (42:00 - 45:00)
+
+### Community 146 - "Helix Robotics — Call Transcript (Abbreviated)"
+Cohesion: 0.25
+Nodes (7): Conflict Resolution Discussion (28:00 - 36:00), Cursor and Presence Feedback (18:30 - 28:00), Helix Robotics — Call Transcript (Abbreviated), Introductions and Setup (0:00 - 3:00), Portal Branding Sync (36:00 - 42:00), Real-Time Collaboration Demo (3:00 - 18:30), Wrap-Up (42:00 - 45:00)
+
+### Community 147 - "Sprint Planning Summary — March 10, 2026"
+Cohesion: 0.25
+Nodes (7): Committed Scope, Deferred, Key Decisions, P0 — Committed, P1 — Committed, Risks Flagged, Sprint Planning Summary — March 10, 2026
+
+### Community 148 - "HYP-EXTRACT-001: Users can't tell whether extracted data is trustworthy enough to publish"
+Cohesion: 0.25
+Nodes (7): HYP-EXTRACT-001: Users can't tell whether extracted data is trustworthy enough to publish, Problem, Result, Signals, Success criteria, Test, Why it matters
+
+### Community 149 - "customer-onboarding-checklist.md"
+Cohesion: 0.25
+Nodes (7): Account Setup (Week 1), Customer Onboarding Checklist, Enablement (Week 1-2), Health Check (Week 3-4), Kickoff Meeting, Ongoing, Pre-Onboarding (Before Kickoff)
+
+### Community 150 - "Discovery Artifact Types"
+Cohesion: 0.25
+Nodes (8): Discovery Artifact Types, Header fields, ID scheme, Promotion, Statuses, Templates, When to write one, Wiring into feature-index.yaml
+
+### Community 151 - "HYP-{AREA}-{NNN}: {Hypothesis title}"
+Cohesion: 0.25
+Nodes (7): HYP-{AREA}-{NNN}: {Hypothesis title}, Problem, Result, Signals, Success criteria, Test, Why it matters
+
+### Community 152 - "Issue tracker: GitHub"
+Cohesion: 0.29
+Nodes (7): Conventions, Feature-request intake, Issue tracker: GitHub, Pull requests as a triage surface, Wayfinding operations, When a skill says "fetch the relevant ticket", When a skill says "publish to the issue tracker"
+
+### Community 153 - "Scale result (t0 and t1)"
+Cohesion: 0.29
+Nodes (6): Answer to the plan's three questions, Checking whether this holds at scale, Limits of this result, Scale result (t0 and t1), What this says, Why the Graphify agent cost more
+
+### Community 154 - "example_product Analytics"
+Cohesion: 0.29
+Nodes (7): Analytics → signals, Common Queries, Contents, Core Metrics, Dashboards, Data Sources, example_product Analytics
+
+### Community 155 - "Dashboard Index"
+Cohesion: 0.29
+Nodes (6): Access, Billing Experiments (Amplitude), Credit Usage Dashboards, Credit Usage Health (Sigma), Dashboard Index, Revenue Impact (Stripe Dashboard)
+
+### Community 156 - "credit-usage-dashboard-prd.md"
+Cohesion: 0.29
+Nodes (3): Credit usage dashboard, Overview, Steps
+
+### Community 157 - "Version History - Metrics Definition"
+Cohesion: 0.29
+Nodes (7): Dashboard Links, Data Sources, Primary Metrics, Related Investigations, Related Queries, Secondary Metrics, Version History - Metrics Definition
+
+### Community 158 - "API Design"
+Cohesion: 0.29
+Nodes (7): API Design, `DELETE /api/workflows/:id/domains/:domainId`, DNS Propagation Polling, `GET /api/workflows/:id/domains`, `POST /api/workflows/:id/domains`, `POST /api/workflows/:id/domains/:domainId/verify`, SSL Provisioning State Machine
+
+### Community 159 - "AI Extraction v3 - Engineering RFC"
+Cohesion: 0.29
+Nodes (6): AI Extraction v3 - Engineering RFC, Alternatives Considered, Motivation, Proposed Design, Rollout Plan, Summary
+
+### Community 160 - "competitive-research/CLAUDE.md"
+Cohesion: 0.29
+Nodes (4): Doc Index, DocuSign, Doc Index, PandaDoc
+
+### Community 161 - "Competitors"
+Cohesion: 0.29
+Nodes (6): Audit Dimensions, Competitor Index, Competitors, Doc Index, Folder Conventions, How to Use
+
+### Community 162 - "Acme Corp - Call Transcript (Abbreviated)"
+Cohesion: 0.29
+Nodes (6): Acme Corp - Call Transcript (Abbreviated), Introductions (0:00 - 3:15), Segment 1: Extraction Quality Discussion (3:15 - 14:30), Segment 2: Publishing Pain Points (14:30 - 28:45), Segment 3: Team Collaboration Needs (28:45 - 39:00), Segment 4: Enterprise Readiness and Wrap-Up (39:00 - 45:00)
+
+### Community 163 - "Acme Corp — Call Transcript (Abbreviated)"
+Cohesion: 0.29
+Nodes (6): Acme Corp — Call Transcript (Abbreviated), Action Items and Wrap-Up (26:30 - 30:00), Introductions (0:00 - 2:00), One-Click Publish Update (21:00 - 26:30), Version Diff Discussion (14:30 - 21:00), Version Rollback Incident (2:00 - 14:30)
+
+### Community 164 - "Crestview Financial — Call Transcript (Abbreviated)"
+Cohesion: 0.29
+Nodes (6): Audit Log Gaps (18:00 - 32:00), Crestview Financial — Call Transcript (Abbreviated), Data Residency (32:00 - 38:00), Opening & Agenda (0:00 - 3:00), SSO/SAML Discussion (3:00 - 18:00), Wrap-Up & Next Steps (38:00 - 45:00)
+
+### Community 165 - "Helix Robotics — Call Transcript (Abbreviated)"
+Cohesion: 0.29
+Nodes (6): Contract Review Workflow (2:30 - 12:45), ERP Integration (19:00 - 25:30), Helix Robotics — Call Transcript (Abbreviated), Introductions (0:00 - 2:30), Serialized Editing Pain (12:45 - 19:00), Supplier Templates and Wrap-Up (25:30 - 30:00)
+
+### Community 166 - "Meridian Health — Call Transcript (Abbreviated)"
+Cohesion: 0.29
+Nodes (6): BAA & Environment Isolation (34:00 - 40:00), HIPAA Audit Trail (7:00 - 22:00), Meridian Health — Call Transcript (Abbreviated), Opening & Product Impact (0:00 - 7:00), Webhook Reliability (22:00 - 34:00), Wrap-Up & Renewal Context (40:00 - 45:00)
+
+### Community 167 - "NovaBridge — Call Transcript (Abbreviated)"
+Cohesion: 0.29
+Nodes (6): Multi-Step Workflow Reliability (12:00 - 22:00), NovaBridge — Call Transcript (Abbreviated), Onboarding Experience (4:00 - 12:00), Opening & Onboarding Check-in (0:00 - 4:00), Workflow Version History & Other Requests (22:00 - 27:00), Wrap-Up (27:00 - 30:00)
+
+### Community 168 - "Pinnacle Media — Call Transcript (Abbreviated)"
+Cohesion: 0.29
+Nodes (6): Contract Template Import (4:30 - 18:45), Introductions and Check-In (0:00 - 4:30), Performance and Large Datasets (18:45 - 29:00), Pinnacle Media — Call Transcript (Abbreviated), Renewal and Path Forward (37:30 - 45:00), Template Flexibility and Media Contracts (29:00 - 37:30)
+
+### Community 169 - "Volta Energy — Call Transcript (Abbreviated)"
+Cohesion: 0.29
+Nodes (6): Inline Field Mapping Discussion (4:30 - 15:00), Opening & Workflow Overview (0:00 - 4:30), Site / Environment Variable Management (15:00 - 24:00), Team Templates (24:00 - 27:30), Volta Energy — Call Transcript (Abbreviated), Wrap-Up (27:30 - 30:00)
+
+### Community 170 - "Volta Energy — Call Transcript (Abbreviated)"
+Cohesion: 0.29
+Nodes (6): Data Export — The Expansion Unlock (7:30 - 20:00), Scheduled Reports (20:00 - 23:30), Volta Energy — Call Transcript (Abbreviated), White-Label & New Team Interest (23:30 - 27:45), Work Order Progress Check-In (0:00 - 7:30), Wrap-Up & Next Steps (27:45 - 30:00)
+
+### Community 171 - "Product Context"
+Cohesion: 0.29
+Nodes (6): Doc Index, example_product Integration Points, Product Context, Purpose, Related Folders, When to Use
+
+### Community 172 - "example_product-business-info.md"
+Cohesion: 0.29
+Nodes (6): Company Overview, example_product Labs - Business Info, Funding, Key Metrics (as of March 2026), Pricing, Target Market
+
+### Community 173 - "q2-2026-roadmap.md"
+Cohesion: 0.29
+Nodes (6): Dependencies, Key Milestones, Q2 2026 Priorities, Q2 2026 Product Roadmap, Risk Register, Workstream Goals
+
+### Community 174 - "Signal Contract"
+Cohesion: 0.29
+Nodes (7): Duplicates and repeats, How to add, Privacy and untrusted text, Signal Contract, The columns, What a signal is, What this contract does not cover
+
+### Community 175 - "Schema: `analytics.example_product.published_templates`"
 Cohesion: 0.33
-Nodes (6): Community Marketplace PRD, Community Marketplace plan, Community Marketplace RFC, Template network effects flywheel, Community Marketplace feature (user-published templates), Template admin review queue (24h SLA)
+Nodes (5): Columns, Common Joins, Indexes & Clustering, Notes, Schema: `analytics.example_product.published_templates`
 
-### Community 46 - "Bolt.new Pricing Screenshots"
+### Community 176 - "SSO Integration - Engineering RFC"
+Cohesion: 0.33
+Nodes (6): Alternatives Considered, Motivation, Proposed Design, Rollout Plan, SSO Integration - Engineering RFC, Summary
+
+### Community 177 - "one-click-deploy"
+Cohesion: 0.33
+Nodes (6): one-click-deploy, eng-rfc, figma, prd, queries, tickets
+
+### Community 178 - "example_product Product Context"
+Cohesion: 0.33
+Nodes (6): example_product Product Context, Five Core Pillars, Folder Structure, Key Documents, Overview, Terminology
+
+### Community 179 - "Competitive Research"
+Cohesion: 0.33
+Nodes (6): Competitive Research, Competitors, Doc Index, example_product Competitive Positioning, Key Takeaways, When to Update
+
+### Community 180 - "Axiom Logistics — Call Transcript (Abbreviated)"
+Cohesion: 0.33
+Nodes (5): Axiom Logistics — Call Transcript (Abbreviated), Environment Variable Management (20:15 - 27:00), Preview Environments (10:30 - 20:15), Rate Limiting Follow-Up (0:00 - 10:30), Wrap-Up (27:00 - 30:00)
+
+### Community 181 - "Sales Enablement"
+Cohesion: 0.33
+Nodes (5): Doc Index, Onboarding Flow, Purpose, Sales Enablement, Sales Resources
+
+### Community 182 - "Domain Docs"
 Cohesion: 0.40
-Nodes (5): Screenshot: Bolt.new pricing page, yearly billing (Free $0, Pro $18, Teams $27, Enterprise custom) with FAQ, Screenshot: Bolt.new Enterprise tier card (custom, SSO, audit logs, 24/7 support), Screenshot: Bolt.new Free tier card ($0, 300K daily / 1M monthly tokens), Screenshot: Bolt.new Pro tier card ($25/mo monthly, 10M tokens), Screenshot: Bolt.new Teams tier card ($30/member/mo monthly, Popular)
+Nodes (5): Before exploring, read these, Domain Docs, File structure, Flag ADR conflicts, Use the glossary's vocabulary
 
-### Community 47 - "Progressive Disclosure Design"
+### Community 183 - "Architecture"
+Cohesion: 0.40
+Nodes (5): Architecture, Integration layer, Mapping onto the usual agent-product architecture vocabulary, The read/write path, Why this shape
+
+### Community 184 - "Findings"
+Cohesion: 0.40
+Nodes (5): By Subscription Tier, Confounding Factors Considered, Findings, Overall, Time-to-Churn Analysis
+
+### Community 185 - "Data Engineering"
+Cohesion: 0.40
+Nodes (4): Data Engineering, Folders, Naming Conventions, Product Areas
+
+### Community 186 - "Security Considerations"
+Cohesion: 0.40
+Nodes (5): Certificate Storage, Domain Hijacking Prevention, Domain Ownership Validation, Rate Limiting, Security Considerations
+
+### Community 187 - "Rollout Plan"
+Cohesion: 0.40
+Nodes (5): Monitoring, Phase 1: Internal Beta (Week 1-2), Phase 2: Limited Beta (Week 3-4), Phase 3: General Availability (Week 5-6), Rollout Plan
+
+### Community 188 - "template-customizer"
+Cohesion: 0.40
+Nodes (5): starter-templates, template-customizer, eng-plan, figma, tickets
+
+### Community 189 - "Customer Insights"
+Cohesion: 0.40
+Nodes (5): Customer Insights, Finding Customer Data, Named Accounts, Processing Customer Calls, Segments
+
+### Community 190 - "Meetings"
+Cohesion: 0.40
+Nodes (4): Meeting Types, Meetings, Naming Convention, Structure
+
+### Community 191 - "Billing"
+Cohesion: 0.40
+Nodes (5): Active hypotheses, Billing, Core metrics, Purpose, Shipped
+
+### Community 192 - "User Stories"
+Cohesion: 0.40
+Nodes (5): Agency Lead (Teams), Enterprise Admin (Enterprise), Freelance Ops Consultant (Pro), Startup Founder (Pro), User Stories
+
+### Community 193 - "Launch Plan"
+Cohesion: 0.40
+Nodes (5): Launch Plan, Phase 1: Internal Dogfood (Week 1-2), Phase 2: Closed Beta (Week 3-4), Phase 3: General Availability (Week 5-6), Success Criteria for GA
+
+### Community 194 - "Launch Plan"
+Cohesion: 0.40
+Nodes (5): Launch Plan, Phase 1: Internal dogfood (Week 1), Phase 2: Beta (Weeks 2-3), Phase 3: General availability (Week 4), Rollback plan
+
+### Community 195 - "Launch Plan"
+Cohesion: 0.40
+Nodes (5): Launch Plan, Phase 1: Internal Beta (Week 9 after dev start), Phase 2: Limited GA (Week 10), Phase 3: Full GA (Week 12), Success Criteria for GA
+
+### Community 196 - "Processes"
+Cohesion: 0.40
+Nodes (4): Adding New Processes, Doc Index, Processes, Purpose
+
+### Community 197 - "Product Loop"
+Cohesion: 0.40
+Nodes (5): Ownership boundaries, Plug-and-play principle, Product Loop, Stage status, The loop
+
+### Community 198 - "Search Events Data Pipeline"
 Cohesion: 0.50
-Nodes (4): Feature-centered reassembly, Progressive disclosure, Signals Index, AI-Native Product OS
+Nodes (3): Overview, Search Events Data Pipeline, Steps
 
-### Community 48 - "Stackline Account"
+### Community 199 - "Referral tracking"
 Cohesion: 0.50
-Nodes (4): Stackline Call Summary 2026-03-12, Stackline, API access / embed vendor-onboarding workflows request, API-first competitor churn risk
+Nodes (3): Overview, Referral tracking, Steps
 
-### Community 49 - "Volta Call March 24"
+### Community 200 - "Team seat management"
+Cohesion: 0.50
+Nodes (3): Overview, Steps, Team seat management
+
+### Community 201 - "Preview environments"
+Cohesion: 0.50
+Nodes (3): Overview, Preview environments, Steps
+
+### Community 202 - "Activity feed"
+Cohesion: 0.50
+Nodes (3): Activity feed, Overview, Steps
+
+### Community 203 - "Global search (Cmd+K)"
+Cohesion: 0.50
+Nodes (3): Global search (Cmd+K), Overview, Steps
+
+### Community 204 - "Instruction suggestions"
+Cohesion: 0.50
+Nodes (3): Instruction suggestions, Overview, Steps
+
+### Community 205 - "Real-time collaboration"
+Cohesion: 0.50
+Nodes (3): Overview, Real-time collaboration, Steps
+
+### Community 206 - "Template customizer"
+Cohesion: 0.50
+Nodes (3): Overview, Steps, Template customizer
+
+### Community 207 - "Phase 3: Frontend"
+Cohesion: 0.50
+Nodes (4): Diff viewer (side-by-side), Phase 3: Frontend, Restore confirmation dialog, VersionHistory slide-out panel
+
+### Community 208 - "Crestview Financial - Call Summary"
+Cohesion: 0.50
+Nodes (3): Action Items, Crestview Financial - Call Summary, Key Takeaways
+
+### Community 209 - "Meridian Health - Call Summary"
+Cohesion: 0.50
+Nodes (3): Action Items, Key Takeaways, Meridian Health - Call Summary
+
+### Community 210 - "Pinnacle Media - Call Summary"
+Cohesion: 0.50
+Nodes (3): Action Items, Key Takeaways, Pinnacle Media - Call Summary
+
+### Community 211 - "Stackline - Call Summary"
+Cohesion: 0.50
+Nodes (3): Action Items, Key Takeaways, Stackline - Call Summary
+
+### Community 212 - "Extraction Quality"
+Cohesion: 0.50
+Nodes (4): Active hypotheses, Core metrics, Extraction Quality, Purpose
+
+### Community 213 - "Structured navigation over embeddings for primary retrieval"
 Cohesion: 0.67
-Nodes (3): Data export to CSV/PDF, Volta Call Summary 2026-03-24, Volta Call Transcript 2026-03-24
+Nodes (3): Consequences, Considered Options, Structured navigation over embeddings for primary retrieval
 
-### Community 50 - "One-Click Publish Launch"
-Cohesion: 1.00
-Nodes (3): One-Click Publish, One-Click Publish Launch Email, One-Click Publish PRD
-
-### Community 51 - "Team Workspaces RFC"
+### Community 214 - "feature-index.yaml as the single join table across functions"
 Cohesion: 0.67
-Nodes (3): Team Workspaces RFC, team-workspaces-prd, workspace entity + workspace_membership roles
+Nodes (3): Consequences, Considered Options, feature-index.yaml as the single join table across functions
 
-### Community 52 - "Sales Enablement Index"
+### Community 215 - "Human approval required before agents write to canonical/shared context"
 Cohesion: 0.67
-Nodes (3): Sales Enablement Index, Competitive research index, customer-onboarding-guide.md
+Nodes (3): Consequences, Considered Options, Human approval required before agents write to canonical/shared context
 
-## Ambiguous Edges - Review These
-- `Investigation: Version Restore Abandonment` → `Bug: Version restore drops saved clause/field blocks`  [AMBIGUOUS]
-  product-development/engineering/bug-investigations/prototyping/bug-03-18-2026-version-restore-data-loss/investigation-plan.md · relation: semantically_similar_to
-- `Experiment: Personalized suggestions` → `Search Dashboards`  [AMBIGUOUS]
-  product-development/analytics/experiments/home-page/prompt-suggestions-03-10-2026-experiment-results.md · relation: conceptually_related_to
-- `Bug: Suggestions endpoint 500 for users with >50 workflows` → `Bug: Workflow card thumbnails stale`  [AMBIGUOUS]
-  product-development/engineering/bug-investigations/home-page/bug-03-15-2026-suggestions-not-loading/investigation-plan.md · relation: semantically_similar_to
-- `Custom Domains RFC` → `One-Click Publish RFC (stub)`  [AMBIGUOUS]
-  product-development/engineering/rfcs/deployment/one-click-deploy-rfc.md · relation: conceptually_related_to
-- `Adobe Acrobat Sign pricing analysis` → `Figma pricing page full-page screenshot, monthly billing`  [AMBIGUOUS]
-  product-development/product/competitive-research/competitors/adobe-acrobat-sign/images/pricing-monthly.png · relation: semantically_similar_to
-- `Conga pricing analysis` → `Stitch (BETA) welcome/projects UI screenshot`  [AMBIGUOUS]
-  product-development/product/competitive-research/competitors/conga/images/pricing-monthly.png · relation: semantically_similar_to
-- `DocuSign pricing analysis` → `Bolt pricing page full-page screenshot, monthly billing, with FAQ`  [AMBIGUOUS]
-  product-development/product/competitive-research/competitors/docusign/images/pricing-monthly.png · relation: semantically_similar_to
-- `Dropbox Sign Enterprise tier (custom pricing)` → `Screenshot: v0 Enterprise tier header (Custom Pricing)`  [AMBIGUOUS]
-  product-development/product/competitive-research/competitors/dropbox-sign/images/tier-enterprise.png · relation: conceptually_related_to
-- `Dropbox Sign Essentials tier ($20/user/mo)` → `Screenshot: v0 Team tier header ($30/user/month, Popular)`  [AMBIGUOUS]
-  product-development/product/competitive-research/competitors/dropbox-sign/images/tier-mid.png · relation: conceptually_related_to
-- `Dropbox Sign Free tier ($0, 3 requests/mo)` → `Screenshot: v0 Free tier header ($0/month)`  [AMBIGUOUS]
-  product-development/product/competitive-research/competitors/dropbox-sign/images/tier-free.png · relation: conceptually_related_to
-- `Dropbox Sign Standard tier ($30/user/mo)` → `Screenshot: v0 Business tier header ($100/user/month)`  [AMBIGUOUS]
-  product-development/product/competitive-research/competitors/dropbox-sign/images/tier-teams.png · relation: conceptually_related_to
-- `Ironclad Enterprise tier (custom)` → `Screenshot: Replit Enterprise tier card (custom, SSO/SAML, VPC peering)`  [AMBIGUOUS]
-  product-development/product/competitive-research/competitors/ironclad/images/tier-enterprise.png · relation: conceptually_related_to
-- `Ironclad has no free tier (sales-led demo/sandbox)` → `Screenshot: Replit Starter (Free) tier card`  [AMBIGUOUS]
-  product-development/product/competitive-research/competitors/ironclad/images/tier-free.png · relation: conceptually_related_to
-- `Design index (CLAUDE.md)` → `Engineering index (CLAUDE.md)`  [AMBIGUOUS]
-  product-development/design/CLAUDE.md · relation: conceptually_related_to
-- `Lovable pricing page` → `PandaDoc Pricing Model and Tiers`  [AMBIGUOUS]
-  product-development/product/competitive-research/competitors/pandadoc/pricing.md · relation: conceptually_related_to
-- `PandaDoc tiers: Free, Pro $19, Business $49, Enterprise custom` → `Screenshot: Lovable Pro tier column ($25/mo, 100 credits)`  [AMBIGUOUS]
-  product-development/product/competitive-research/competitors/pandadoc/images/tier-mid.png · relation: conceptually_related_to
-- `PandaDoc tiers: Free, Pro $19, Business $49, Enterprise custom` → `Screenshot: Lovable Business tier column ($50/mo, SSO, role-based access)`  [AMBIGUOUS]
-  product-development/product/competitive-research/competitors/pandadoc/images/tier-teams.png · relation: conceptually_related_to
+### Community 217 - "Opportunity and hypothesis files as a discovery layer before PRDs"
+Cohesion: 0.67
+Nodes (3): Consequences, Considered Options, Opportunity and hypothesis files as a discovery layer before PRDs
+
+### Community 218 - "TeamOSTemplate is the integration layer; external agents are source adapters"
+Cohesion: 0.67
+Nodes (3): Consequences, Considered Options, TeamOSTemplate is the integration layer; external agents are source adapters
+
+### Community 219 - "A hypothesis is the one discovery artifact; signals feed it"
+Cohesion: 0.67
+Nodes (3): A hypothesis is the one discovery artifact; signals feed it, Consequences, Considered Options
+
+### Community 222 - "Primary Results"
+Cohesion: 0.67
+Nodes (3): Churn-from-Depletion Rate (14-day), Primary Results, Upgrade Conversion Rate
+
+### Community 225 - "Signals"
+Cohesion: 0.67
+Nodes (3): Reading, Signals, Use the script, never the file
+
+### Community 227 - "Team"
+Cohesion: 0.67
+Nodes (3): Folders, Onboarding Guides, Team
 
 ## Knowledge Gaps
-- **213 isolated node(s):** `Bug: Password-protected preview links return 403`, `Experiment: Low-Balance Warning Banner`, `Experiment: Publish to your domain CTA`, `Experiment: Personalized suggestions`, `Stackline Call Summary 2026-03-12` (+208 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 430 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **23 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **11 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `Extraction Quality CONTEXT` connect `AI Extraction Quality` to `Version History Planning`?**
-  _High betweenness centrality (0.117) - this node is a cross-community bridge._
-- **What connects `Bug: Password-protected preview links return 403`, `Experiment: Low-Balance Warning Banner`, `Experiment: Publish to your domain CTA` to the rest of the system?**
-  _213 weakly-connected nodes found - possible documentation gaps or missing edges._
-- **Should `Product OS Architecture ADRs` be split into smaller, more focused modules?**
-  _Cohesion score 0.07184325108853411 - nodes in this community are weakly interconnected._
-- **Why does `example_product Product Context` connect `Version History Planning` to `AI Extraction Quality`?**
-  _High betweenness centrality (0.096) - this node is a cross-community bridge._
-- **Should `Version History Planning` be split into smaller, more focused modules?**
-  _Cohesion score 0.06477732793522267 - nodes in this community are weakly interconnected._
-
-### Low-confidence Hints
-_AMBIGUOUS edges — the extractor was unsure. Verify before acting on these._
-
-- **What is the exact relationship between `Investigation: Version Restore Abandonment` and `Bug: Version restore drops saved clause/field blocks`?**
-  _Edge tagged AMBIGUOUS (relation: semantically_similar_to) - confidence is low._
-- **What is the exact relationship between `Experiment: Personalized suggestions` and `Search Dashboards`?**
-  _Edge tagged AMBIGUOUS (relation: conceptually_related_to) - confidence is low._
+- **Why does `AI-Native Product OS` connect `AI-Native Product OS` to `README.md`?**
+  _High betweenness centrality (0.015) - this node is a cross-community bridge._
+- **Should `2026-03-18-custom-domain-adoption-funnel.md` be split into smaller, more focused modules?**
+  _Cohesion score 0.0524390243902439 - nodes in this community are weakly interconnected._
+- **Why does `prototyping` connect `version-history` to `feature-index.yaml`?**
+  _High betweenness centrality (0.012) - this node is a cross-community bridge._
+- **Should `one-click-deploy-rfc.md` be split into smaller, more focused modules?**
+  _Cohesion score 0.05128205128205128 - nodes in this community are weakly interconnected._
+- **Why does `home-page` connect `prompt-suggestions` to `feature-index.yaml`, `project-search`?**
+  _High betweenness centrality (0.010) - this node is a cross-community bridge._
+- **Should `Investigation: High Zero-Results Rate in Workflow & Template Search` be split into smaller, more focused modules?**
+  _Cohesion score 0.058823529411764705 - nodes in this community are weakly interconnected._
+- **Should `RFC: Community Marketplace` be split into smaller, more focused modules?**
+  _Cohesion score 0.05714285714285714 - nodes in this community are weakly interconnected._
